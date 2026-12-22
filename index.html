@@ -56,15 +56,15 @@
 <style>
   :root {
     --bg:#f8f9fa; --surface:#ffffff; --surface-2:#f1f3f4; --text:#202124; --muted:#5f6368;
-    --line:#dadce0; --accent:#1a73e8; --accent-text:#ffffff; --accent-soft:#e8f0fe;
-    --star:#f9ab00; --ok:#188038; --err:#d93025; --shadow:0 1px 2px rgba(60,64,67,.15), 0 1px 3px 1px rgba(60,64,67,.1);
+    --line:#dadce0; --accent:#1a73e8; --accent-text:#ffffff; --accent-soft:#e8f0fe; --star:#f9ab00;
+    --ok:#188038; --err:#d93025; --shadow:0 1px 2px rgba(60,64,67,.15), 0 1px 3px 1px rgba(60,64,67,.1);
     --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235f6368' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
     --radius:12px;
   }
   :root[data-theme="dark"] {
     --bg:#202124; --surface:#292a2d; --surface-2:#35363a; --text:#e8eaed; --muted:#9aa0a6;
-    --line:#3c4043; --accent:#8ab4f8; --accent-text:#202124; --accent-soft:#2b3a55;
-    --star:#fdd663; --ok:#81c995; --err:#f28b82; --shadow:0 1px 2px rgba(0,0,0,.5), 0 1px 3px 1px rgba(0,0,0,.3);
+    --line:#3c4043; --accent:#8ab4f8; --accent-text:#202124; --accent-soft:#2b3a55; --star:#fdd663;
+    --ok:#81c995; --err:#f28b82; --shadow:0 1px 2px rgba(0,0,0,.5), 0 1px 3px 1px rgba(0,0,0,.3);
     --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%239aa0a6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   }
   * { box-sizing:border-box; }
@@ -157,15 +157,35 @@
   .pct { font-weight:600; color:var(--accent); min-width:44px; text-align:right; }
 
   /* toolbar */
-  .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:16px; }
   .seg { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; height:40px; background:var(--surface); }
   .seg button { border:0; border-radius:0; height:100%; background:transparent; padding:0 16px; color:var(--muted); }
   .seg button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent); }
-  .chip { display:inline-flex; align-items:center; gap:6px; color:var(--muted); }
-  .chip svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-  .chip[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--accent); color:var(--text); }
-  .chip[aria-pressed="true"] svg { fill:var(--star); stroke:var(--star); }
-  .legend { font-size:13px; color:var(--muted); margin:0 2px 12px; }
+  #filterCol, #filterVal, #sort, #viewBtn { width:160px; }
+  .view { position:relative; }
+  #viewBtn, #downloadBtn { display:inline-flex; align-items:center; justify-content:space-between; gap:8px; white-space:nowrap; padding-right:12px; }
+  #viewBtn::after, #downloadBtn::after, #colArrow::before { content:""; flex:none; width:20px; height:20px; background:var(--chev) center/20px no-repeat; }
+  #viewMenu, #downloadMenu { position:absolute; top:46px; left:0; z-index:4; width:240px; max-height:60dvh; overflow:auto; padding:8px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+  #viewMenu label { display:flex; flex:1; min-width:0; align-items:center; gap:10px; padding:7px 8px; border-radius:8px; cursor:pointer; overflow-wrap:anywhere; }
+  #viewMenu label:hover { background:var(--surface-2); }
+  #viewMenu input { flex:none; margin:0; accent-color:var(--accent); }
+  #downloadMenu button { display:block; width:100%; height:auto; padding:8px 10px; border:0; border-radius:8px; text-align:left; }
+  .view-row { display:flex; align-items:center; gap:4px; }
+  #colArrow { display:grid; place-items:center; flex:none; width:32px; height:32px; padding:0; border:0; background:transparent; }
+  #colArrow[aria-expanded="true"] { transform:rotate(180deg); }
+  #colList { padding-left:22px; }
+  #app.hide-star .imp, #app.hide-note .note, #app.hide-tick .tick { display:none; }
+
+  /* filter & sort dropdowns, styled like View options */
+  .dd { position:relative; }
+  .dd select { display:none; }
+  .dd-btn { width:160px; display:inline-flex; align-items:center; justify-content:space-between; gap:8px; padding-right:12px; }
+  .dd-btn span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dd-btn::after { content:""; flex:none; width:20px; height:20px; background:var(--chev) center/20px no-repeat; }
+  .dd-menu { position:absolute; top:46px; left:0; z-index:4; width:240px; max-height:60dvh; overflow:auto; padding:8px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+  .dd-menu label { display:flex; align-items:center; gap:10px; padding:7px 8px; border-radius:8px; cursor:pointer; overflow-wrap:anywhere; }
+  .dd-menu label:hover { background:var(--surface-2); }
+  .dd-menu input { flex:none; margin:0; accent-color:var(--accent); }
 
   /* list */
   ul { list-style:none; margin:0; padding:0; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; }
@@ -175,34 +195,64 @@
   li.none { justify-content:center; color:var(--muted); padding:36px; }
   li.none:hover { background:transparent; }
   li.done .main { text-decoration:line-through; color:var(--muted); }
-  li.done .tag { opacity:.6; }
-  .main { flex:1; min-width:0; overflow-wrap:anywhere; }
+  li.done .tag { opacity:.75; }
+  .main { flex:1 1 0; min-width:min(240px, 40%); overflow-wrap:break-word; }
   .main a { color:inherit; text-decoration:none; }
   .main a:hover { color:var(--accent); text-decoration:underline; }
-  .tags { display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end; }
-  .tag { font-size:12.5px; padding:2px 10px; border-radius:999px; background:var(--surface-2); color:var(--muted); white-space:nowrap; }
+  .tags { display:flex; flex:0 1 auto; min-width:0; max-width:55%; flex-wrap:wrap; gap:6px; justify-content:flex-end; }
+  .tag { font-size:12.5px; font-weight:500; padding:2px 10px; border-radius:8px; overflow-wrap:anywhere; border:1px solid var(--line); color:var(--text); }
 
-  /* star */
-  button.star { flex:none; width:36px; height:36px; padding:0; border:0; border-radius:50%; background:transparent; display:grid; place-items:center; }
-  button.star:hover { background:var(--surface-2); }
-  button.star svg { width:22px; height:22px; fill:none; stroke:var(--muted); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; transition:fill .15s, stroke .15s, transform .15s; }
-  button.star:hover svg { stroke:var(--star); }
-  button.star[aria-pressed="true"] svg { fill:var(--star); stroke:var(--star); }
-  button.star:active svg { transform:scale(.85); }
 
-  /* round checkbox */
-  li input[type=checkbox] {
-    appearance:none; -webkit-appearance:none; flex:none; width:22px; height:22px; margin:0; cursor:pointer;
-    border:2px solid var(--muted); border-radius:50%; display:grid; place-items:center; transition:all .15s;
-  }
-  li input[type=checkbox]:hover { border-color:var(--accent); }
-  li input[type=checkbox]:checked {
-    background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat;
-    border-color:var(--accent);
-  }
-  :root[data-theme="dark"] li input[type=checkbox]:checked {
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23202124' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
-  }
+  /* star (important), note, and tick (completed, same shape as the logo) */
+  button.tick, button.note { flex:none; width:36px; height:36px; padding:0; border:0; border-radius:50%; background:transparent; display:grid; place-items:center; }
+  button.tick:hover, button.note:hover { background:var(--surface-2); }
+  button.tick svg, button.note svg { width:22px; height:22px; fill:none; stroke:var(--muted); stroke-linecap:round; stroke-linejoin:round; transition:transform .15s; }
+  button.tick svg { stroke-width:2.6; }
+  button.tick:hover svg { stroke:var(--accent); }
+  button.tick[aria-pressed="true"] svg rect { fill:var(--accent); stroke:var(--accent); }
+  button.tick[aria-pressed="true"] svg path { stroke:var(--accent-text); }
+  button.tick:active svg { transform:scale(.85); }
+  button.imp { flex:none; width:36px; height:36px; padding:0; border:0; border-radius:50%; background:transparent; display:grid; place-items:center; }
+  button.imp:hover { background:var(--surface-2); }
+  button.imp svg { width:22px; height:22px; fill:none; stroke:var(--muted); stroke-width:1.8; stroke-linejoin:round; transition:transform .15s; }
+  button.imp:hover svg { stroke:var(--star); }
+  button.imp[aria-pressed="true"] svg { fill:var(--star); stroke:var(--star); }
+  button.imp:active svg { transform:scale(.85); }
+  button.note svg { stroke-width:1.8; }
+  button.note:hover svg, button.note.has svg { stroke:var(--accent); }
+  button.note.has svg .page { fill:var(--accent-soft); }
+
+  /* note modal */
+  dialog { width:min(640px, calc(100vw - 24px)); max-height:calc(100dvh - 32px); padding:20px; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); color:var(--text); box-shadow:var(--shadow); }
+  dialog::backdrop { background:rgba(0,0,0,.5); }
+  .note-head { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .note-head h2 { flex:1; min-width:0; margin:0; font-size:17px; font-weight:600; overflow-wrap:anywhere; }
+  #noteText, #notePreview { display:block; width:100%; height:min(360px, 50dvh); margin:0 0 12px; padding:14px; border:1px solid var(--line); border-radius:8px; overflow:auto; }
+  #noteText { resize:vertical; background:var(--bg); color:var(--text); font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  .note-foot { display:flex; justify-content:flex-end; gap:8px; }
+  #notePreview { overflow-wrap:anywhere; }
+  #notePreview > :first-child { margin-top:0; }
+  #notePreview ul, #notePreview ol { list-style:revert; margin:8px 0; padding-left:24px; background:none; border:0; border-radius:0; box-shadow:none; overflow:visible; }
+  #notePreview li { display:list-item; padding:0; border:0; }
+  #notePreview li:hover { background:none; }
+  #notePreview li.task { list-style:none; margin-left:-20px; }
+  #notePreview li input[type=checkbox] { accent-color:var(--accent); width:16px; height:16px; margin-right:6px; vertical-align:-3px; cursor:default; }
+  #notePreview a { color:var(--accent); }
+  #notePreview code { background:var(--surface-2); padding:1px 5px; border-radius:4px; font-size:13px; }
+  #notePreview pre { background:var(--surface-2); padding:12px; border-radius:8px; overflow:auto; }
+  #notePreview pre code { padding:0; }
+  #notePreview blockquote { margin:8px 0; padding-left:12px; border-left:3px solid var(--line); color:var(--muted); }
+  #notePreview table { border-collapse:collapse; }
+  #notePreview th, #notePreview td { border:1px solid var(--line); padding:4px 10px; }
+  #notePreview .empty { color:var(--muted); }
+
+  /* add item modal */
+  #addDlg { width:min(480px, calc(100vw - 24px)); }
+  #addDlg h2 { margin:0 0 16px; font-size:17px; font-weight:600; }
+  #addDlg select, #addDlg input { width:100%; max-width:none; }
+  #addDlg input { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:8px; height:40px; padding:0 12px; }
+  #addDlg input[aria-invalid="true"] { border-color:var(--err); }
+  #addError { color:var(--err); font-size:13px; margin:0 0 12px; }
 
   /* toast */
   .toast {
@@ -220,11 +270,13 @@
     .gh span { display:none; }
     li { flex-wrap:wrap; }
     .main { order:1; }
-    .star { order:2; }
-    .tags { order:3; justify-content:flex-start; flex-basis:100%; padding-left:36px; }
+    .note { order:2; }
+    .tick { order:3; }
+    .tags { order:4; justify-content:flex-start; flex-basis:100%; max-width:100%; padding-left:36px; }
     .progress { flex-wrap:wrap; }
     .track { flex-basis:100%; order:3; }
   }
+  @media (max-width:400px) { .seg button { padding:0 10px; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 </style>
 </head>
@@ -253,8 +305,15 @@
 
   <div class="actions" id="actions" hidden>
     <button class="primary" id="openBtn">Open another CSV</button>
+    <button id="addBtn">Add item</button>
     <button id="colsBtn">Columns</button>
-    <button id="downloadBtn">Download CSV</button>
+    <div class="view" id="download">
+      <button id="downloadBtn" aria-expanded="false" aria-controls="downloadMenu">Download CSV</button>
+      <div id="downloadMenu" role="group" aria-label="Download CSV" hidden>
+        <button data-tickr="0">Exclude checklist data</button>
+        <button data-tickr="1">Include checklist data</button>
+      </div>
+    </div>
   </div>
 
   <!-- empty state -->
@@ -302,32 +361,73 @@
       <select id="filterCol" aria-label="Filter by column"></select>
       <select id="filterVal" aria-label="Filter value" hidden></select>
       <select id="sort" aria-label="Sort"></select>
-      <button class="chip" id="starOnly" aria-pressed="false" title="Show only important items">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
-        Starred
-      </button>
+      <div class="view" id="view">
+        <button id="viewBtn" aria-expanded="false" aria-controls="viewMenu">View options</button>
+        <div id="viewMenu" role="group" aria-label="View options" hidden>
+          <div class="view-row">
+            <label><input type="checkbox" id="allCols">Columns</label>
+            <button id="colArrow" aria-expanded="false" aria-controls="colList" aria-label="List columns"></button>
+          </div>
+          <div id="colList" hidden></div>
+          <label><input type="checkbox" data-part="star">Star</label>
+          <label><input type="checkbox" data-part="note">Note</label>
+          <label><input type="checkbox" data-part="tick">Tick</label>
+        </div>
+      </div>
       <div class="seg" id="show" role="group" aria-label="Show">
         <button data-v="all" aria-pressed="true">All</button>
         <button data-v="todo" aria-pressed="false">To do</button>
         <button data-v="done" aria-pressed="false">Done</button>
+        <button data-v="imp" aria-pressed="false">Important</button>
       </div>
     </div>
-    <div class="legend" id="legend"></div>
     <ul id="list"></ul>
   </section>
 </main>
+
+<dialog id="noteDlg" aria-labelledby="noteTitle">
+  <div class="note-head">
+    <h2 id="noteTitle"></h2>
+    <div class="seg" id="noteTabs" role="group" aria-label="Note view">
+      <button data-v="edit">Edit</button>
+      <button data-v="preview">Preview</button>
+    </div>
+  </div>
+  <textarea id="noteText" aria-label="Note in Markdown" placeholder="Write your note. Markdown works: **bold**, # heading, - list, [link](https://…)"></textarea>
+  <div id="notePreview"></div>
+  <div class="note-foot">
+    <button id="noteClose">Close</button>
+    <button class="primary" id="noteSave">Save note</button>
+  </div>
+</dialog>
+
+<dialog id="addDlg" aria-labelledby="addTitle">
+  <form id="addForm" novalidate>
+    <h2 id="addTitle">Add item</h2>
+    <div class="field">
+      <label for="reqSel">Required field</label>
+      <select id="reqSel"></select>
+    </div>
+    <div id="addFields"></div>
+    <p id="addError" role="alert" hidden></p>
+    <div class="note-foot">
+      <button type="button" id="addCancel">Cancel</button>
+      <button type="submit" class="primary">Add item</button>
+    </div>
+  </form>
+</dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const $ = id => document.getElementById(id);
-const DONE_COL = 'Completed';
-const IMP_COL = 'Important';
+const DONE_COL = '__tickr_completed__';
+const IMP_COL = '__tickr_important__';
+const NOTE_COL = '__tickr_note__'; // hidden column: never shown, filtered, sorted or searched
 const hasFS = 'showOpenFilePicker' in window;
 
 let handle = null, fileName = '', delim = ',', eol = '\n';
-let header = [], rows = [], doneIdx = -1, impIdx = -1;
-let starOnly = false;
+let header = [], rows = [], doneIdx = -1, impIdx = -1, noteIdx = -1;
 let cfg = null;
 let showMode = 'all';
 let saving = Promise.resolve();
@@ -384,12 +484,13 @@ function parseCSV(text, d) {
   return out.filter(r => !(r.length === 1 && r[0] === ''));
 }
 
-function serialize() {
+function serialize(withTickr = true) {
   const q = v => {
     v = v ?? '';
     return (v.includes(delim) || /["\r\n]/.test(v)) ? '"' + v.replace(/"/g, '""') + '"' : v;
   };
-  return [header, ...rows].map(r => r.map(q).join(delim)).join(eol) + eol;
+  const cols = header.map((_, i) => i).filter(i => withTickr || !/^__tickr_/i.test(header[i]));
+  return [header, ...rows].map(r => cols.map(i => q(r[i])).join(delim)).join(eol) + eol;
 }
 
 function load(text, name) {
@@ -400,10 +501,14 @@ function load(text, name) {
   if (parsed.length < 1) return toast('That file looks empty.', true);
 
   header = parsed[0].map(h => h.trim());
-  doneIdx = header.findIndex(h => h.toLowerCase() === DONE_COL.toLowerCase());
-  if (doneIdx < 0) { header.push(DONE_COL); doneIdx = header.length - 1; }
-  impIdx = header.findIndex(h => h.toLowerCase() === IMP_COL.toLowerCase());
-  if (impIdx < 0) { header.push(IMP_COL); impIdx = header.length - 1; }
+  // Tickr only reads and writes its own columns; the file's other columns are never taken over.
+  const column = name => {
+    const i = header.findIndex(h => h.toLowerCase() === name);
+    return i >= 0 ? i : header.push(name) - 1;
+  };
+  doneIdx = column(DONE_COL);
+  impIdx = column(IMP_COL);
+  noteIdx = header.findIndex(h => h.toLowerCase() === NOTE_COL);
 
   rows = parsed.slice(1).map(r => {
     const x = r.slice();
@@ -417,7 +522,8 @@ function load(text, name) {
   $('fileName').textContent = name;
   $('actions').hidden = false; $('drop').hidden = true;
   document.title = name + ' – Tickr';
-  starOnly = false; $('starOnly').setAttribute('aria-pressed', 'false');
+  $('search').value = ''; showMode = 'all';
+  $('show').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === 'all'));
 
   cfg = loadCfg();
   cfg ? applyCfg() : openSetup();
@@ -426,7 +532,7 @@ function load(text, name) {
 }
 
 // ---------- column setup ----------
-const cfgKey = () => 'csvtodo:cfg:' + header.join('|');
+const cfgKey = () => 'csvtodo:cfg:' + header.filter(h => !/^__tickr_/i.test(h)).join('|');
 function loadCfg() {
   try {
     const c = JSON.parse(localStorage.getItem(cfgKey()));
@@ -434,7 +540,7 @@ function loadCfg() {
   } catch {}
   return null;
 }
-const dataCols = () => header.map((_, i) => i).filter(i => i !== doneIdx && i !== impIdx);
+const dataCols = () => header.map((_, i) => i).filter(i => i !== doneIdx && i !== impIdx && i !== noteIdx);
 
 function openSetup() {
   const cols = dataCols();
@@ -450,8 +556,15 @@ function openSetup() {
   $('shownChecks').innerHTML = cols.map(i =>
     `<label><input type="checkbox" value="${i}" ${shown.includes(i) ? 'checked' : ''}>${esc(header[i])}</label>`
   ).join('');
+  hideMainCheck();
   $('setup').hidden = false; $('app').hidden = true;
 }
+
+// the main text is always shown, so it is not offered as an extra column
+function hideMainCheck() {
+  $('shownChecks').querySelectorAll('input').forEach(c => { c.parentElement.hidden = c.value === $('mainSel').value; });
+}
+$('mainSel').addEventListener('change', hideMainCheck);
 
 function applyFromSetup() {
   const main = +$('mainSel').value, link = +$('linkSel').value;
@@ -464,15 +577,14 @@ function applyFromSetup() {
 
 function applyCfg() {
   $('setup').hidden = true; $('app').hidden = false;
-  const fc = [cfg.main, ...cfg.shown];
   $('filterCol').innerHTML = '<option value="-1">Filter</option>' +
     cfg.shown.map(i => `<option value="${i}">${esc(header[i])}</option>`).join('');
   $('filterCol').hidden = cfg.shown.length === 0;
   $('filterVal').hidden = true; $('filterVal').innerHTML = '';
+  paintColList();
   $('sort').innerHTML = '<option value="-1">Sort: file order</option>' +
-    fc.flatMap(i => [`<option value="${i}:a">${esc(header[i])} ↑</option>`, `<option value="${i}:d">${esc(header[i])} ↓</option>`]).join('');
-  $('legend').textContent = [header[cfg.main], ...cfg.shown.map(i => header[i])].join(' · ') +
-    (cfg.link >= 0 ? '  —  links from ' + header[cfg.link] : '');
+    [cfg.main, ...cfg.shown].flatMap(i => [`<option value="${i}:a">${esc(header[i])} ↑</option>`, `<option value="${i}:d">${esc(header[i])} ↓</option>`]).join('');
+  paintPlaceholders();
   render();
 }
 
@@ -503,14 +615,12 @@ async function useHandle(h) {
 async function openPicker() {
   if (hasFS) {
     try {
-      const [h] = await showOpenFilePicker({
-        types: [{ description: 'CSV', accept: { 'text/csv': ['.csv', '.tsv', '.txt'] } }]
-      });
+      const [h] = await showOpenFilePicker();
       await useHandle(h);
     } catch (e) { if (e.name !== 'AbortError') toast(e.message, true); }
   } else {
     const inp = document.createElement('input');
-    inp.type = 'file'; inp.accept = '.csv,.tsv,.txt';
+    inp.type = 'file';
     inp.onchange = async () => {
       const f = inp.files[0]; if (!f) return;
       handle = null; load(await f.text(), f.name);
@@ -524,10 +634,12 @@ async function resume() {
   catch (e) { toast(e.message, true); }
 }
 
-function download() {
+function download(withTickr) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([serialize()], { type: 'text/csv' }));
-  a.download = fileName || 'todo.csv'; a.click();
+  a.href = URL.createObjectURL(new Blob([serialize(withTickr)], { type: 'text/csv' }));
+  // drop an existing _tickr ending so it is never doubled
+  const name = (fileName || 'todo.csv').replace(/_tickr(?=(\.[^.]*)?$)/i, '');
+  a.download = withTickr ? name.replace(/(\.[^.]*)?$/, '_tickr$1') : name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
@@ -551,6 +663,14 @@ function cmp(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
 }
 
+function paintPlaceholders() {
+  for (const [id, heading, clear] of [['filterCol', 'Filter', 'Clear filter'], ['sort', 'Sort', 'Clear sort']]) {
+    const sel = $(id), first = sel.options[0], on = sel.value !== '-1';
+    first.textContent = on ? clear : heading;
+    first.hidden = !on;
+  }
+}
+
 function updateFilterVals() {
   const col = +$('filterCol').value;
   if (col < 0) { $('filterVal').hidden = true; $('filterVal').innerHTML = ''; return; }
@@ -568,7 +688,7 @@ function render() {
   const items = rows.map((r, i) => ({ r, i })).filter(({ r }) => {
     if (q && !searchCols.some(c => r[c].toLowerCase().includes(q))) return false;
     if (fcol >= 0 && fval && r[fcol].trim() !== fval) return false;
-    if (starOnly && r[impIdx] !== '1') return false;
+    if (showMode === 'imp') return r[impIdx] === '1';
     const d = r[doneIdx] === '1';
     return showMode === 'all' || (showMode === 'done' ? d : !d);
   });
@@ -582,16 +702,22 @@ function render() {
     const done = r[doneIdx] === '1';
     const url = cfg.link >= 0 ? safeUrl(r[cfg.link]) : '';
     const title = esc(r[cfg.main]);
-    const tags = cfg.shown.filter(c => r[c].trim() !== '')
+    const tags = viewCols().filter(c => r[c].trim() !== '')
       .map(c => `<span class="tag" title="${esc(header[c])}">${esc(r[c])}</span>`).join('');
     const imp = r[impIdx] === '1';
+    const note = noteIdx >= 0 && (r[noteIdx] || '').trim() !== '';
     return `<li class="${done ? 'done' : ''}">
-      <input type="checkbox" data-i="${i}" ${done ? 'checked' : ''} aria-label="Mark ${title} as done">
-      <span class="main">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${title}</a>` : title}</span>
-      <button class="star" data-star="${i}" aria-pressed="${imp}" aria-label="${imp ? 'Remove star from' : 'Star'} ${title}" title="${imp ? 'Remove from important' : 'Mark as important'}">
+      <button class="imp" data-star="${i}" aria-pressed="${imp}" aria-label="${imp ? 'Unmark' : 'Mark'} ${title} as important" title="${imp ? 'Remove from important' : 'Mark as important'}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
       </button>
+      <span class="main">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${title}</a>` : title}</span>
       <span class="tags">${tags}</span>
+      <button class="note${note ? ' has' : ''}" data-note="${i}" aria-label="${note ? 'Open' : 'Add'} note for ${title}" title="${note ? 'Open note' : 'Add note'}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="page" d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>
+      </button>
+      <button class="tick" data-done="${i}" aria-pressed="${done}" aria-label="Mark ${title} as ${done ? 'not completed' : 'completed'}" title="${done ? 'Mark as not completed' : 'Mark as completed'}">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8"/><path d="M9 16.5l4.5 4.5L23 11.5"/></svg>
+      </button>
     </li>`;
   }).join('') || '<li class="none">Nothing matches.</li>';
 
@@ -603,24 +729,288 @@ function render() {
   $('bar').setAttribute('aria-valuenow', pct);
 }
 
-// ---------- events ----------
-$('list').addEventListener('change', e => {
-  if (e.target.type !== 'checkbox') return;
-  rows[+e.target.dataset.i][doneIdx] = e.target.checked ? '1' : '0';
-  render(); save();
+// ---------- markdown ----------
+// Raw HTML is always escaped; only http(s) and mailto links become clickable.
+function mdInline(s) {
+  const kept = [];
+  const keep = html => `\u0000${kept.push(html) - 1}\u0000`;
+  const link = (url, label) => keep(`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`);
+  s = s.replace(/`([^`]+)`/g, (_, c) => keep(`<code>${esc(c)}</code>`))
+    .replace(/!?\[([^\]]*)\]\(((?:https?:\/\/|mailto:)(?:[^\s()]|\([^\s()]*\))+)\)/gi, (_, t, u) => link(u, t ? mdInline(t.replace(/\u0000(\d+)\u0000/g, (m, n) => kept[n].replace(/<[^>]+>/g, ''))) : esc(u)))
+    .replace(/https?:\/\/[^\s<>\u0000]*[^\s<>\u0000.,;:!?)*_~]/gi, u => link(u, esc(u)));
+  s = esc(s)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|\W)__(.+?)__(?!\w)/g, '$1<strong>$2</strong>')
+    .replace(/\*([^*\s](?:[^*]*[^*\s])?)\*/g, '<em>$1</em>')
+    .replace(/(^|\W)_([^_]+)_(?!\w)/g, '$1<em>$2</em>')
+    .replace(/~~(.+?)~~/g, '<del>$1</del>');
+  return s.replace(/\u0000(\d+)\u0000/g, (_, n) => kept[n]);
+}
+
+function markdown(src) {
+  const lines = src.replace(/\u0000/g, '').split(/\r?\n/);
+  const item = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
+  const block = /^(\s*```|#{1,6}\s|>|\s*([-*+]|\d+[.)])\s|\s*([-*_])(\s*\3){2,}\s*$)/;
+  const cells = l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+  const isTable = i => lines[i].includes('|') && /^\s*\|?\s*:?-+:?\s*(\|\s*:?-*:?\s*)*$/.test(lines[i + 1] || '') && lines[i + 1].includes('|');
+  let out = '', i = 0;
+
+  const list = () => {
+    const [, ind, mark] = lines[i].match(item);
+    const tag = /\d/.test(mark) ? 'ol' : 'ul';
+    let html = tag === 'ol' ? `<ol start="${parseInt(mark, 10)}">` : '<ul>';
+    let m;
+    while (i < lines.length && (m = lines[i].match(item)) && m[1].length === ind.length && /\d/.test(m[2]) === (tag === 'ol')) {
+      const task = m[3].match(/^\[([ xX])\]\s+(.*)$/);
+      html += task
+        ? `<li class="task"><input type="checkbox" disabled ${task[1] === ' ' ? '' : 'checked'}> ${mdInline(task[2])}`
+        : `<li>${mdInline(m[3])}`;
+      i++;
+      while (i < lines.length && (m = lines[i].match(item)) && m[1].length > ind.length) html += list();
+      html += '</li>';
+    }
+    return html + `</${tag}>`;
+  };
+
+  while (i < lines.length) {
+    const l = lines[i];
+    let m;
+    if (!l.trim()) i++;
+    else if (/^\s*```/.test(l)) {
+      const code = [];
+      for (i++; i < lines.length && !/^\s*```/.test(lines[i]); i++) code.push(lines[i]);
+      i++;
+      out += `<pre><code>${esc(code.join('\n'))}</code></pre>`;
+    } else if ((m = l.match(/^(#{1,6})\s+(.*)$/))) {
+      out += `<h${m[1].length}>${mdInline(m[2])}</h${m[1].length}>`; i++;
+    } else if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { out += '<hr>'; i++; }
+    else if (l.startsWith('>')) {
+      const quote = [];
+      while (i < lines.length && lines[i].startsWith('>')) quote.push(lines[i++].replace(/^>\s?/, ''));
+      out += `<blockquote>${markdown(quote.join('\n'))}</blockquote>`;
+    } else if (item.test(l)) out += list();
+    else if (isTable(i)) {
+      const row = (line, t) => `<tr>${cells(line).map(c => `<${t}>${mdInline(c)}</${t}>`).join('')}</tr>`;
+      out += '<table>' + row(l, 'th');
+      for (i += 2; i < lines.length && lines[i].includes('|'); i++) out += row(lines[i], 'td');
+      out += '</table>';
+    } else {
+      const para = [lines[i++]];
+      while (i < lines.length && lines[i].trim() && !block.test(lines[i]) && !isTable(i)) para.push(lines[i++]);
+      out += `<p>${para.map(mdInline).join('<br>')}</p>`;
+    }
+  }
+  return out;
+}
+
+// ---------- notes ----------
+const noteDlg = $('noteDlg'), noteText = $('noteText');
+let noteRow = null, noteSaved = '';
+
+function noteView(v) {
+  const edit = v === 'edit';
+  noteText.hidden = !edit; $('notePreview').hidden = edit;
+  if (!edit) $('notePreview').innerHTML = markdown(noteText.value) || '<p class="empty">Nothing to preview yet.</p>';
+  $('noteTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+}
+
+function openNote(r) {
+  noteRow = r;
+  noteSaved = noteIdx >= 0 ? r[noteIdx] || '' : '';
+  noteText.value = noteSaved;
+  $('noteTitle').textContent = r[cfg.main];
+  noteDlg.append($('toast')); // keeps toasts visible above the modal
+  noteDlg.showModal();
+  noteView(noteSaved.trim() ? 'preview' : 'edit');
+  if (!noteText.hidden) noteText.focus();
+}
+
+function saveNote() {
+  const value = noteText.value.trim() ? noteText.value : '';
+  if (value !== noteSaved) {
+    if (noteIdx < 0) { // the column is only created with the first note
+      noteIdx = header.push(NOTE_COL) - 1;
+      rows.forEach(r => r.splice(noteIdx, 0, ''));
+    }
+    noteRow[noteIdx] = noteSaved = value;
+    noteText.value = value;
+    render(); save();
+    if (!handle) toast('Note kept. Use Download CSV to save it to a file.');
+  }
+  noteView('preview');
+}
+
+function closeNote() {
+  if (noteText.value !== noteSaved && (noteText.value.trim() || noteSaved) && !confirm('Discard unsaved changes to this note?')) return;
+  noteDlg.close();
+}
+
+$('noteTabs').onclick = e => { const b = e.target.closest('button'); if (b) noteView(b.dataset.v); };
+$('noteSave').onclick = saveNote;
+$('noteClose').onclick = closeNote;
+noteDlg.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); closeNote(); }
+  else if ((e.ctrlKey || e.metaKey) && (e.key === 'Enter' || e.key.toLowerCase() === 's')) { e.preventDefault(); saveNote(); }
 });
+noteDlg.addEventListener('close', () => document.body.append($('toast')));
+
+// ---------- add item ----------
+const addDlg = $('addDlg');
+const reqKey = () => 'csvtodo:req:' + cfgKey();
+const addCols = () => dataCols().filter(i => !/^__tickr_/i.test(header[i]));
+const addInputs = () => [...$('addFields').querySelectorAll('input')];
+const colName = i => header[i] || `Column ${i + 1}`;
+
+function paintRequired() {
+  const req = +$('reqSel').value;
+  addInputs().forEach(inp => {
+    const i = +inp.dataset.col;
+    inp.required = i === req;
+    inp.removeAttribute('aria-invalid');
+    inp.labels[0].textContent = colName(i) + (i === req ? ' (required)' : '');
+  });
+  $('addError').hidden = true;
+}
+
+function openAdd() {
+  const cols = addCols();
+  if (!cols.length) return toast('This file has no fields to fill in.', true);
+  let req = cfg ? cfg.main : cols[0];
+  try {
+    const saved = localStorage.getItem(reqKey());
+    if (saved !== null && cols.includes(+saved)) req = +saved;
+  } catch {}
+  $('reqSel').innerHTML = cols.map(i => `<option value="${i}">${esc(colName(i))}</option>`).join('');
+  $('reqSel').value = req;
+  $('addFields').innerHTML = cols.map(i =>
+    `<div class="field"><label for="add${i}"></label><input type="text" id="add${i}" data-col="${i}" autocomplete="off"></div>`
+  ).join('');
+  paintRequired();
+  addDlg.showModal();
+  $('add' + req).focus();
+}
+
+function addItem(e) {
+  e.preventDefault();
+  const req = +$('reqSel').value, input = $('add' + req);
+  if (!input.value.trim()) {
+    $('addError').textContent = `Enter a value for ${colName(req)}.`;
+    $('addError').hidden = false;
+    input.setAttribute('aria-invalid', 'true');
+    return input.focus();
+  }
+  const row = header.map(() => '');
+  addInputs().forEach(inp => { row[+inp.dataset.col] = inp.value.trim(); });
+  row[doneIdx] = row[impIdx] = '0';
+  rows.push(row);
+  addDlg.close();
+  const val = $('filterVal').value;
+  if (cfg) {
+    updateFilterVals(); // the new item may bring a new filter value
+    $('filterVal').value = val;
+  }
+  render(); save();
+  if (!handle) toast('Item added. Use Download CSV to save it to a file.');
+}
+
+function closeAdd() {
+  if (addInputs().some(i => i.value.trim()) && !confirm('Discard this new item?')) return;
+  addDlg.close();
+}
+
+$('addBtn').onclick = openAdd;
+$('addForm').onsubmit = addItem;
+$('addCancel').onclick = closeAdd;
+$('reqSel').onchange = () => {
+  try { localStorage.setItem(reqKey(), $('reqSel').value); } catch {}
+  paintRequired();
+};
+$('addFields').oninput = e => {
+  if (e.target.required) { e.target.removeAttribute('aria-invalid'); $('addError').hidden = true; }
+};
+addDlg.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closeAdd(); } });
+
+// ---------- events ----------
 $('list').addEventListener('click', e => {
+  const n = e.target.closest('[data-note]');
+  if (n) return openNote(rows[+n.dataset.note]);
+  const d = e.target.closest('[data-done]');
+  if (d) {
+    const row = rows[+d.dataset.done];
+    row[doneIdx] = row[doneIdx] === '1' ? '0' : '1';
+    render(); return save();
+  }
   const b = e.target.closest('[data-star]'); if (!b) return;
   const r = rows[+b.dataset.star];
   r[impIdx] = r[impIdx] === '1' ? '0' : '1';
   render(); save();
 });
-$('starOnly').addEventListener('click', () => {
-  starOnly = !starOnly;
-  $('starOnly').setAttribute('aria-pressed', starOnly);
-  render();
+// ---------- what to show ----------
+// Visibility only: search, filter and sort are not affected.
+const allViewCols = () => dataCols().filter(i => i !== cfg.main && !/^__tickr_/i.test(header[i]));
+const viewCols = () => allViewCols().filter(i => (cfg.view ?? cfg.shown).includes(i));
+
+function paintAllCols() {
+  const n = viewCols().length, total = allViewCols().length;
+  $('allCols').checked = total > 0 && n === total;
+  $('allCols').indeterminate = n > 0 && n < total;
+  $('allCols').disabled = $('colArrow').disabled = total === 0;
+}
+function paintColList() {
+  const on = viewCols();
+  $('colList').innerHTML = allViewCols().map(i =>
+    `<label><input type="checkbox" value="${i}" ${on.includes(i) ? 'checked' : ''}>${esc(colName(i))}</label>`
+  ).join('');
+  paintAllCols();
+}
+function setViewCols(cols) {
+  cfg.view = cols;
+  try { localStorage.setItem(cfgKey(), JSON.stringify(cfg)); } catch {}
+  paintColList(); render();
+}
+
+let parts = { star: true, note: true, tick: true };
+try { Object.assign(parts, JSON.parse(localStorage.getItem('csvtodo:parts'))); } catch {}
+function paintParts() {
+  $('viewMenu').querySelectorAll('[data-part]').forEach(c => {
+    c.checked = parts[c.dataset.part];
+    $('app').classList.toggle('hide-' + c.dataset.part, !c.checked);
+  });
+}
+paintParts();
+
+function openView(open) {
+  const menu = $('viewMenu');
+  menu.hidden = !open;
+  $('viewBtn').setAttribute('aria-expanded', open);
+  if (!open) return;
+  menu.style.left = '0px'; // then pull it back if it runs off the right edge
+  menu.style.left = Math.min(0, document.documentElement.clientWidth - 8 - menu.getBoundingClientRect().right) + 'px';
+}
+$('viewBtn').onclick = () => openView($('viewMenu').hidden);
+$('colArrow').onclick = () => {
+  const open = $('colList').hidden;
+  $('colList').hidden = !open;
+  $('colArrow').setAttribute('aria-expanded', open);
+};
+$('allCols').onchange = () => setViewCols(viewCols().length ? [] : allViewCols());
+$('colList').onchange = e => {
+  const i = +e.target.value;
+  setViewCols(e.target.checked ? [...viewCols(), i] : viewCols().filter(c => c !== i));
+  $('colList').querySelector(`input[value="${i}"]`).focus();
+};
+$('viewMenu').addEventListener('change', e => {
+  const part = e.target.dataset.part; if (!part) return;
+  parts[part] = e.target.checked;
+  try { localStorage.setItem('csvtodo:parts', JSON.stringify(parts)); } catch {}
+  paintParts();
 });
+document.addEventListener('pointerdown', e => { if (!$('view').contains(e.target)) openView(false); });
+$('view').addEventListener('keydown', e => { if (e.key === 'Escape') { openView(false); $('viewBtn').focus(); } });
+
 $('search').addEventListener('input', render);
+$('filterCol').addEventListener('input', paintPlaceholders);
+$('sort').addEventListener('input', paintPlaceholders);
 $('sort').addEventListener('input', render);
 $('filterVal').addEventListener('input', render);
 $('filterCol').addEventListener('input', () => { updateFilterVals(); render(); });
@@ -632,7 +1022,22 @@ $('show').addEventListener('click', e => {
 });
 $('openBtn').onclick = openPicker;
 $('resumeBtn').onclick = e => { e.stopPropagation(); resume(); };
-$('downloadBtn').onclick = download;
+function openDownload(open) {
+  const menu = $('downloadMenu');
+  menu.hidden = !open;
+  $('downloadBtn').setAttribute('aria-expanded', open);
+  if (!open) return;
+  menu.style.left = '0px';
+  menu.style.left = Math.min(0, document.documentElement.clientWidth - 8 - menu.getBoundingClientRect().right) + 'px';
+}
+$('downloadBtn').onclick = () => openDownload($('downloadMenu').hidden);
+$('downloadMenu').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  download(b.dataset.tickr === '1');
+  openDownload(false);
+};
+document.addEventListener('pointerdown', e => { if (!$('download').contains(e.target)) openDownload(false); });
+$('download').addEventListener('keydown', e => { if (e.key === 'Escape') { openDownload(false); $('downloadBtn').focus(); } });
 $('colsBtn').onclick = openSetup;
 $('applyBtn').onclick = applyFromSetup;
 
@@ -644,6 +1049,7 @@ addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over
 addEventListener('dragleave', e => { if (!e.relatedTarget) drop.classList.remove('over'); });
 addEventListener('drop', async e => {
   e.preventDefault(); drop.classList.remove('over');
+  if (noteDlg.open || addDlg.open) return; // don't swap files under an open dialog
   const item = e.dataTransfer.items && e.dataTransfer.items[0];
   try {
     if (item && item.getAsFileSystemHandle) {
@@ -654,6 +1060,56 @@ addEventListener('drop', async e => {
     if (f) { handle = null; load(await f.text(), f.name); }
   } catch (err) { toast(err.message, true); }
 });
+
+// ---------- filter & sort dropdowns ----------
+// The hidden <select> still holds the options and value; this only replaces how it looks.
+for (const id of ['filterCol', 'filterVal', 'sort']) {
+  const sel = $(id), wrap = document.createElement('div'), btn = document.createElement('button'), menu = document.createElement('div');
+  wrap.className = 'dd';
+  btn.type = 'button'; btn.className = 'dd-btn'; btn.innerHTML = '<span></span>';
+  btn.setAttribute('aria-expanded', 'false');
+  menu.className = 'dd-menu'; menu.hidden = true;
+  menu.setAttribute('role', 'radiogroup');
+  menu.setAttribute('aria-label', sel.getAttribute('aria-label'));
+  sel.before(wrap); wrap.append(sel, btn, menu);
+
+  const sync = () => {
+    const text = sel.selectedOptions[0]?.textContent || '';
+    wrap.hidden = sel.hidden;
+    btn.firstChild.textContent = text;
+    btn.title = text;
+    btn.setAttribute('aria-label', `${sel.getAttribute('aria-label')}: ${text}`);
+  };
+  const open = show => {
+    menu.hidden = !show;
+    btn.setAttribute('aria-expanded', show);
+    if (!show) return;
+    menu.innerHTML = [...sel.options].filter(o => !o.hidden).map(o =>
+      `<label><input type="radio" name="dd-${id}" value="${esc(o.value)}" ${o.selected ? 'checked' : ''}>${esc(o.textContent)}</label>`
+    ).join('');
+    menu.style.left = '0px';
+    menu.style.left = Math.min(0, document.documentElement.clientWidth - 8 - menu.getBoundingClientRect().right) + 'px';
+    (menu.querySelector(':checked') || menu.querySelector('input'))?.focus();
+  };
+  const done = () => { open(false); btn.focus(); };
+
+  btn.onclick = () => open(menu.hidden);
+  menu.onchange = e => {
+    sel.value = e.target.value;
+    sel.dispatchEvent(new Event('input'));
+    sync();
+  };
+  // a mouse or touch pick closes the menu; arrow keys (detail 0) keep it open
+  menu.onclick = e => { if (e.detail && e.target.closest('label')) setTimeout(done); };
+  wrap.addEventListener('keydown', e => {
+    if (menu.hidden) return;
+    if (e.key === 'Escape' || e.key === 'Enter' || (e.key === ' ' && e.target.type === 'radio')) { e.preventDefault(); done(); }
+  });
+  wrap.addEventListener('focusout', e => { if (e.relatedTarget && !wrap.contains(e.relatedTarget)) open(false); });
+  document.addEventListener('pointerdown', e => { if (!wrap.contains(e.target)) open(false); });
+  new MutationObserver(sync).observe(sel, { childList: true, subtree: true, attributes: true });
+  sync();
+}
 
 if (hasFS) idbGet('handle').then(h => { if (h) $('resumeBtn').hidden = false; }).catch(() => {});
 </script>
