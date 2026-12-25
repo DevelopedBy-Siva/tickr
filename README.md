@@ -1,12 +1,12 @@
 # Tickr
 
-**Your CSV, as a checklist.**
+**Bring your CSV. Work through it.**
 
 🔗 **[gettickr.vercel.app](https://gettickr.vercel.app)**
 
 ## Why this exists
 
-I had a CSV I wanted to work through, and I didn't want to import it into a todo app or wrestle with checkboxes in a spreadsheet. So I built Tickr: open a CSV, check items off, and your progress saves straight back to the file. Small tool, one job.
+I had a CSV I wanted to work through, and I didn't want to import it into a todo app or wrestle with checkboxes in a spreadsheet. So I built Tickr: open a CSV, check off rows, add notes as you go, and everything stays in your own file.
 
 ## How it works
 

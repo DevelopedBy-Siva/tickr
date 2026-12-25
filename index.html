@@ -40,14 +40,14 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 
 <script>
   // Apply saved theme before paint to avoid a flash.
   (function () {
     try {
       var t = localStorage.getItem('csvtodo:theme');
-      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      if (!t) t = 'light';
       document.documentElement.dataset.theme = t;
     } catch (e) { document.documentElement.dataset.theme = 'light'; }
   })();
@@ -63,7 +63,7 @@
   }
   :root[data-theme="dark"] {
     --bg:#202124; --surface:#292a2d; --surface-2:#35363a; --text:#e8eaed; --muted:#9aa0a6;
-    --line:#3c4043; --accent:#8ab4f8; --accent-text:#202124; --accent-soft:#2b3a55; --star:#fdd663;
+    --line:#3c4043; --accent:#1a73e8; --accent-text:#ffffff; --accent-soft:#2b3a55; --star:#fdd663;
     --ok:#81c995; --err:#f28b82; --shadow:0 1px 2px rgba(0,0,0,.5), 0 1px 3px 1px rgba(0,0,0,.3);
     --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%239aa0a6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   }
@@ -72,7 +72,7 @@
   html[data-theme="dark"] { color-scheme:dark; }
   body {
     margin:0; background:var(--bg); color:var(--text);
-    font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font:15px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     -webkit-font-smoothing:antialiased; transition:background .2s, color .2s;
   }
   [hidden] { display:none !important; }
@@ -121,17 +121,27 @@
 
   .actions { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
 
-  /* empty / dropzone */
-  .drop {
-    display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px;
-    border:2px dashed var(--line); border-radius:20px; padding:56px 20px; background:var(--surface);
-    cursor:pointer; transition:border-color .15s, background .15s;
-  }
-  .drop:hover, .drop.over { border-color:var(--accent); background:var(--accent-soft); }
-  .drop .big { width:56px; height:56px; border-radius:16px; background:var(--accent-soft); display:grid; place-items:center; }
-  .drop .big svg { width:28px; height:28px; stroke:var(--accent); }
-  .drop strong { font-size:17px; font-weight:600; }
-  .drop span { color:var(--muted); }
+  /* home */
+  main:has(#actions[hidden]) { padding-top:clamp(40px,9vh,88px); } /* breathing room under the header on the home page */
+  main > h1, main > .sub { text-align:center; }
+  main > h1 { font-size:clamp(28px,5vw,40px); line-height:1.15; margin-bottom:10px; }
+  .home { display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; padding:4px 0 24px; border:2px dashed transparent; border-radius:20px; }
+  .home.over { border-color:var(--accent); background:var(--accent-soft); }
+  .demo { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:16px; margin-bottom:16px; text-align:left; color:var(--muted); }
+  .demo-card { margin:0; padding:14px 18px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); font-size:14px; line-height:1.8; }
+  pre.demo-card { font:13px/1.8 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  .demo div.demo-card { color:var(--text); }
+  .hint { margin:0; font-size:13px; color:var(--muted); }
+  .recent { width:100%; max-width:520px; margin-top:20px; padding:6px 8px; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); }
+  .recent h2 { margin:0; padding:8px 10px 4px; font-size:13px; font-weight:500; color:var(--muted); }
+  .recent-row { display:flex; align-items:center; gap:4px; border-top:1px solid var(--line); }
+  .recent-row:first-child { border-top:0; }
+  .recent-open { flex:1; min-width:0; display:flex; justify-content:space-between; align-items:center; gap:12px; height:48px; padding:0 10px; border:0; border-radius:8px; background:transparent; text-align:left; }
+  .recent-open span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .recent-open:hover { background:transparent; }
+  .recent-open:hover span:first-child, .recent-open:focus-visible span:first-child { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
+  .recent-open span:last-child { flex:none; font-size:13px; font-weight:400; color:var(--muted); }
+  .recent-remove { flex:none; width:36px; height:36px; padding:0; border:0; background:transparent; color:var(--muted); font-size:18px; }
 
   /* cards */
   .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); margin-bottom:16px; }
@@ -161,7 +171,6 @@
   .seg { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; height:40px; background:var(--surface); }
   .seg button { border:0; border-radius:0; height:100%; background:transparent; padding:0 16px; color:var(--muted); }
   .seg button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent); }
-  #filterCol, #filterVal, #sort, #viewBtn { width:160px; }
   .view { position:relative; }
   #viewBtn, #downloadBtn { display:inline-flex; align-items:center; justify-content:space-between; gap:8px; white-space:nowrap; padding-right:12px; }
   #viewBtn::after, #downloadBtn::after, #colArrow::before { content:""; flex:none; width:20px; height:20px; background:var(--chev) center/20px no-repeat; }
@@ -186,6 +195,52 @@
   .dd-menu label { display:flex; align-items:center; gap:10px; padding:7px 8px; border-radius:8px; cursor:pointer; overflow-wrap:anywhere; }
   .dd-menu label:hover { background:var(--surface-2); }
   .dd-menu input { flex:none; margin:0; accent-color:var(--accent); }
+
+  /* file header */
+  main:has(#actions:not([hidden])) > h1, main:has(#actions:not([hidden])) > .sub { display:none; }
+  .filehead { display:flex; align-items:center; gap:8px; }
+  .filehead h2 { flex:1; min-width:0; margin:0; font-size:22px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  button.text { border-color:transparent; background:transparent; color:var(--accent); }
+  button.icon { font-size:22px; line-height:1; }
+  #downloadBtn::after { content:none; }
+  #downloadBtn.icon { display:grid; place-content:center; padding:0; }
+  #downloadMenu { left:auto; right:0; }
+  .menu-label { margin-top:6px; padding:10px 10px 4px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); }
+  .summary { margin:2px 0 24px; }
+  .status { margin-bottom:8px; font-size:13px; color:var(--muted); }
+  .summary .track { height:6px; }
+
+  /* toolbar */
+  .toolbar .search { min-width:160px; }
+  .toolbar .dd-btn { width:auto; max-width:200px; justify-content:flex-start; border-color:transparent; background:transparent; padding:0 12px; }
+  .toolbar .dd-btn:hover, #viewBtn:hover { background:var(--surface-2); }
+  .toolbar .dd-btn::after { content:none; }
+  .toolbar .dd-btn::before, #viewBtn::before { content:""; flex:none; width:20px; height:20px; background:var(--muted); -webkit-mask:var(--ico) center/contain no-repeat; mask:var(--ico) center/contain no-repeat; }
+  .dd:has(#filterCol) { --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 7h16M7 12h10M10 17h4'/%3E%3C/svg%3E"); }
+  .dd:has(#filterVal) .dd-btn::before { content:none; }
+  .dd:has(#sort) { --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4'/%3E%3C/svg%3E"); }
+  #viewBtn { --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4'/%3E%3C/svg%3E"); width:40px; padding:0; justify-content:center; border-color:transparent; background:transparent; }
+  #viewBtn::after { content:none; }
+  .tabs { flex-basis:100%; display:flex; overflow-x:auto; border-bottom:1px solid var(--line); }
+  .tabs button { flex:none; display:inline-flex; align-items:center; gap:6px; height:42px; padding:0 16px; border:0; border-bottom:3px solid transparent; border-radius:0; background:transparent; color:var(--muted); }
+  .tabs button[aria-pressed="true"] { color:var(--accent); border-bottom-color:var(--accent); }
+  .tabs button:focus-visible { outline-offset:-2px; }
+  .tabs svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* paging, joined to the bottom of the list */
+  #list { border-radius:var(--radius) var(--radius) 0 0; border-bottom:0; box-shadow:none; }
+  .pager { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding:6px 10px; font-size:13px; color:var(--muted); background:var(--surface); border:1px solid var(--line); border-radius:0 0 var(--radius) var(--radius); }
+  .pager .dd-btn { width:auto; height:34px; border-color:transparent; font-size:13px; }
+  .pager .dd-menu { top:auto; bottom:40px; width:120px; }
+  .pager > button:disabled { opacity:.35; cursor:default; }
+  #pageInfo { margin:0 8px; white-space:nowrap; }
+  @media (max-width:480px) { .pager-label { display:none; } }
+
+  @media (max-width:600px) {
+    .toolbar .search { flex-basis:100%; }
+    .tabs button { flex:1 0 auto; justify-content:center; gap:4px; padding:0 7px; }
+    .tabs svg { width:16px; height:16px; }
+  }
 
   /* list */
   ul { list-style:none; margin:0; padding:0; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; }
@@ -318,30 +373,42 @@
 </header>
 
 <main>
-  <h1>Your CSV, as a checklist.</h1>
-  <p class="sub">Upload your CSV, check things off, and your progress saves to the file.</p>
+  <h1>Bring your CSV. Work through it.</h1>
+  <p class="sub">Check off rows and add notes, all kept in your own file. No import, no account.</p>
   <noscript>Tickr needs JavaScript to run.</noscript>
 
-  <div class="actions" id="actions" hidden>
-    <button class="primary" id="openBtn">Open another CSV</button>
-    <button id="addBtn">Add item</button>
-    <button id="colsBtn">Columns</button>
+  <div class="filehead" id="actions" hidden>
+    <h2 id="fileName"></h2>
+    <button class="text" id="openBtn">Open</button>
     <div class="view" id="download">
-      <button id="downloadBtn" aria-expanded="false" aria-controls="downloadMenu">Download CSV</button>
-      <div id="downloadMenu" role="group" aria-label="Download CSV" hidden>
+      <button class="icon" id="downloadBtn" aria-expanded="false" aria-controls="downloadMenu" aria-label="More options" title="More options">&#8942;</button>
+      <div id="downloadMenu" role="group" aria-label="More options" hidden>
+        <button id="colsBtn">Columns</button>
+        <div class="menu-label">Download CSV</div>
         <button data-dl="original">Original</button>
         <button data-dl="all">With added items</button>
         <button data-dl="tickr">Full backup</button>
       </div>
     </div>
+    <button class="primary" id="addBtn">+ Add item</button>
   </div>
 
   <!-- empty state -->
-  <div class="drop" id="drop" role="button" tabindex="0" aria-label="Open a CSV file">
-    <div class="big"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></div>
-    <strong>Open a CSV file</strong>
-    <span>Click to browse, or drag and drop it here</span>
-    <button id="resumeBtn" hidden>Resume last file</button>
+  <div class="home" id="drop">
+    <div class="demo" aria-hidden="true">
+      <pre class="demo-card">task,owner
+Check backups,Ana
+Review access,Raj</pre>
+      <span>&rarr;</span>
+      <div class="demo-card">&#9745; <s>Check backups</s><br>&#9744; Review access</div>
+    </div>
+    <button class="primary" id="browseBtn">Open CSV</button>
+    <p class="hint">or drop a .csv file anywhere</p>
+    <p class="hint" id="saveNote" hidden>In this browser, use Download CSV to save changes to a file.</p>
+    <section class="recent" id="recent" hidden aria-labelledby="recentTitle">
+      <h2 id="recentTitle">Recent</h2>
+      <div id="recentList"></div>
+    </section>
   </div>
 
   <!-- column setup -->
@@ -364,13 +431,9 @@
 
   <!-- list -->
   <section id="app" hidden>
-    <div class="card progress">
-      <div class="meta">
-        <div class="count" id="progText"></div>
-        <div class="file" id="fileName"></div>
-      </div>
+    <div class="summary">
+      <div class="status"><span id="progText"></span> · <span id="pct"></span></div>
       <div class="track" role="progressbar" aria-label="Completed" aria-valuemin="0" aria-valuemax="100" id="bar"><div class="fill" id="fill"></div></div>
-      <div class="pct" id="pct"></div>
     </div>
 
     <div class="toolbar">
@@ -382,7 +445,7 @@
       <select id="filterVal" aria-label="Filter value" hidden></select>
       <select id="sort" aria-label="Sort"></select>
       <div class="view" id="view">
-        <button id="viewBtn" aria-expanded="false" aria-controls="viewMenu">View options</button>
+        <button id="viewBtn" aria-expanded="false" aria-controls="viewMenu" aria-label="View options" title="View options"></button>
         <div id="viewMenu" role="group" aria-label="View options" hidden>
           <div class="view-row">
             <label><input type="checkbox" id="allCols">Columns</label>
@@ -396,15 +459,28 @@
           <label><input type="checkbox" data-part="hide">Hide</label>
         </div>
       </div>
-      <div class="seg" id="show" role="group" aria-label="Show">
+      <div class="tabs" id="show" role="group" aria-label="Show">
         <button data-v="all" aria-pressed="true">All</button>
         <button data-v="todo" aria-pressed="false">To do</button>
         <button data-v="done" aria-pressed="false">Done</button>
-        <button data-v="imp" aria-pressed="false" aria-label="Important" title="Important"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg></button>
-        <button data-v="hidden" aria-pressed="false" aria-label="Hidden" title="Hidden items"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg></button>
+        <button data-v="imp" aria-pressed="false" title="Important"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Starred</button>
+        <button data-v="hidden" aria-pressed="false" title="Hidden items"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>Hidden</button>
       </div>
     </div>
     <ul id="list"></ul>
+    <div class="pager">
+      <span class="pager-label">Rows per page</span>
+      <select id="pageSize" aria-label="Rows per page">
+        <option value="10">10</option>
+        <option value="25">25</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+        <option value="0">All</option>
+      </select>
+      <span id="pageInfo" aria-live="polite"></span>
+      <button type="button" class="icon" id="prevPage" aria-label="Previous page" title="Previous page">&#8249;</button>
+      <button type="button" class="icon" id="nextPage" aria-label="Next page" title="Next page">&#8250;</button>
+    </div>
   </section>
 </main>
 
@@ -557,7 +633,7 @@ function load(text, name) {
   $('fileName').textContent = name;
   $('actions').hidden = false; $('drop').hidden = true;
   document.title = name + ' – Tickr';
-  $('search').value = ''; showMode = 'all';
+  $('search').value = ''; showMode = 'all'; page = 0;
   $('show').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === 'all'));
 
   cfg = loadCfg();
@@ -626,6 +702,7 @@ function applyCfg() {
 // ---------- save ----------
 async function save(silent) {
   const text = serialize();
+  remember(text);
   try { localStorage.setItem('csvtodo:backup', JSON.stringify({ name: fileName, text })); } catch {}
   if (!handle) return;
   saving = saving.then(async () => {
@@ -640,6 +717,7 @@ async function save(silent) {
 
 // ---------- file access ----------
 async function useHandle(h) {
+  if (!isCsv(h.name)) return;
   if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return toast('Write permission was denied.', true);
   handle = h;
   try { await idbSet('handle', h); } catch {}
@@ -647,26 +725,81 @@ async function useHandle(h) {
   load(await f.text(), f.name);
 }
 
+// only .csv files can be opened, whether picked, dropped or resumed
+function isCsv(name) {
+  if (/\.csv$/i.test(name)) return true;
+  toast('Please choose a .csv file.', true);
+  return false;
+}
+
 async function openPicker() {
   if (hasFS) {
     try {
+      // no type filter: the system dialog can grey out real .csv files. isCsv() checks the name instead.
       const [h] = await showOpenFilePicker();
       await useHandle(h);
     } catch (e) { if (e.name !== 'AbortError') toast(e.message, true); }
   } else {
     const inp = document.createElement('input');
     inp.type = 'file';
+    inp.accept = '.csv,text/csv';
     inp.onchange = async () => {
-      const f = inp.files[0]; if (!f) return;
+      const f = inp.files[0]; if (!f || !isCsv(f.name)) return;
       handle = null; load(await f.text(), f.name);
     };
     inp.click();
   }
 }
 
-async function resume() {
-  try { const h = await idbGet('handle'); if (h) await useHandle(h); }
-  catch (e) { toast(e.message, true); }
+// ---------- recent files ----------
+// With direct file access only the handle is kept; other browsers keep a copy of the contents.
+let recentQueue = Promise.resolve(); // one update at a time, so quick changes can't overwrite each other
+const isSameRecent = async (e, h, name) => h ? !!e.handle && await h.isSameEntry(e.handle) : !e.handle && e.name === name;
+
+function remember(text) {
+  const h = handle, name = fileName;
+  const counted = rows.filter(r => r[hideIdx] !== '1');
+  const entry = { name, handle: h, text: h ? null : text, total: counted.length, done: counted.filter(r => r[doneIdx] === '1').length };
+  recentQueue = recentQueue.then(async () => {
+    const list = await idbGet('recent') || [];
+    const others = [];
+    for (const e of list) if (!await isSameRecent(e, h, name)) others.push(e);
+    await idbSet('recent', [entry, ...others].slice(0, 5));
+  }).catch(() => {});
+}
+
+async function openRecent(e) {
+  try {
+    if (e.handle) await useHandle(e.handle);
+    else { handle = null; load(e.text, e.name); }
+  } catch (err) {
+    toast(err.name === 'NotFoundError' ? 'That file has moved or been deleted.' : err.message, true);
+  }
+}
+
+async function paintRecent() {
+  let list = await idbGet('recent');
+  if (!list) { // carry over the single file remembered by the earlier version
+    const h = hasFS && await idbGet('handle');
+    list = h ? [{ name: h.name, handle: h }] : [];
+  }
+  $('recent').hidden = !list.length;
+  $('recentList').replaceChildren(...list.map((e, i) => {
+    const row = document.createElement('div');
+    row.className = 'recent-row';
+    row.innerHTML = `<button class="recent-open"><span>${esc(e.name)}</span><span>${e.total === undefined ? '' : `${e.done} of ${e.total} done`} ›</span></button>
+      <button class="recent-remove" aria-label="Remove ${esc(e.name)} from recent" title="Remove from recent">×</button>`;
+    row.querySelector('.recent-open').onclick = () => openRecent(e);
+    row.querySelector('.recent-remove').onclick = async () => {
+      list.splice(i, 1);
+      await idbSet('recent', list);
+      try {
+        if (JSON.parse(localStorage.getItem('csvtodo:backup'))?.name === e.name) localStorage.removeItem('csvtodo:backup');
+      } catch {}
+      paintRecent();
+    };
+    return row;
+  }));
 }
 
 function download(kind) {
@@ -718,6 +851,11 @@ function updateFilterVals() {
 
 const openRows = new Set(); // expanded rows stay open when the list redraws
 
+// ---------- pages ----------
+let page = 0, pageKey = '', jumpTo = null; // jumpTo: a newly added row to bring into view
+try { $('pageSize').value = localStorage.getItem('csvtodo:pageSize') || '10'; } catch {}
+if ($('pageSize').selectedIndex < 0) $('pageSize').value = '10';
+
 function render() {
   if (!cfg) return;
   const q = $('search').value.trim().toLowerCase();
@@ -739,7 +877,22 @@ function render() {
     items.sort((a, b) => (dir === 'd' ? -1 : 1) * cmp(a.r[+c], b.r[+c]));
   }
 
-  $('list').innerHTML = items.map(({ r, i }) => {
+  const size = +$('pageSize').value || items.length || 1;
+  const key = JSON.stringify([q, fcol, fval, so, showMode, size]);
+  if (key !== pageKey) { pageKey = key; page = 0; $('list').style.minHeight = ''; } // a new search, filter or sort starts at page 1
+  if (jumpTo) {
+    const at = items.findIndex(x => x.r === jumpTo);
+    if (at >= 0) page = Math.floor(at / size);
+    jumpTo = null;
+  }
+  const pages = Math.max(1, Math.ceil(items.length / size));
+  page = Math.min(page, pages - 1);
+  const start = page * size, shownItems = items.slice(start, start + size);
+  $('pageInfo').textContent = items.length ? `${start + 1}–${start + shownItems.length} of ${items.length}` : '0 of 0';
+  $('prevPage').disabled = page === 0;
+  $('nextPage').disabled = page >= pages - 1;
+
+  $('list').innerHTML = shownItems.map(({ r, i }) => {
     const done = r[doneIdx] === '1';
     const url = cfg.link >= 0 ? safeUrl(r[cfg.link]) : '';
     const title = esc(r[cfg.main]);
@@ -767,7 +920,7 @@ function render() {
       <button class="tick" data-done="${i}" aria-pressed="${done}" aria-label="Mark ${title} as ${done ? 'not completed' : 'completed'}" title="${done ? 'Mark as not completed' : 'Mark as completed'}">
         <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8"/><path d="M9 16.5l4.5 4.5L23 11.5"/></svg>
       </button>
-      ${expand || '<button class="expand" style="visibility:hidden" tabindex="-1" aria-hidden="true"></button>'}
+      ${expand || (viewCols().length ? '<button class="expand" style="visibility:hidden" tabindex="-1" aria-hidden="true"></button>' : '')}
       ${more}
     </li>`;
   }).join('') || '<li class="none">Nothing matches.</li>';
@@ -972,6 +1125,7 @@ function addItem(e) {
     row[doneIdx] = row[impIdx] = '0';
     row[addedIdx] = '1';
     rows.push(row);
+    jumpTo = row;
   }
   addDlg.close();
   const val = $('filterVal').value;
@@ -1110,6 +1264,17 @@ $('viewMenu').addEventListener('change', e => {
 document.addEventListener('pointerdown', e => { if (!$('view').contains(e.target)) openView(false); });
 $('view').addEventListener('keydown', e => { if (e.key === 'Escape') { openView(false); $('viewBtn').focus(); } });
 
+const turnPage = step => {
+  // keep the list's height so a shorter last page doesn't move the arrows or the scroll position
+  $('list').style.minHeight = $('list').offsetHeight + 'px';
+  page += step; render();
+};
+$('prevPage').onclick = () => turnPage(-1);
+$('nextPage').onclick = () => turnPage(1);
+$('pageSize').addEventListener('input', () => {
+  try { localStorage.setItem('csvtodo:pageSize', $('pageSize').value); } catch {}
+  render();
+});
 $('search').addEventListener('input', render);
 $('filterCol').addEventListener('input', paintPlaceholders);
 $('sort').addEventListener('input', paintPlaceholders);
@@ -1123,7 +1288,7 @@ $('show').addEventListener('click', e => {
   render();
 });
 $('openBtn').onclick = openPicker;
-$('resumeBtn').onclick = e => { e.stopPropagation(); resume(); };
+$('browseBtn').onclick = openPicker;
 function openDownload(open) {
   const menu = $('downloadMenu');
   menu.hidden = !open;
@@ -1135,6 +1300,7 @@ function openDownload(open) {
 $('downloadBtn').onclick = () => openDownload($('downloadMenu').hidden);
 $('downloadMenu').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (!b.dataset.dl) return openDownload(false); // Columns has its own handler
   download(b.dataset.dl);
   openDownload(false);
 };
@@ -1145,8 +1311,6 @@ $('applyBtn').onclick = applyFromSetup;
 
 // drop zone
 const drop = $('drop');
-drop.onclick = openPicker;
-drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker(); } };
 addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) drop.classList.remove('over'); });
 addEventListener('drop', async e => {
@@ -1159,13 +1323,13 @@ addEventListener('drop', async e => {
       if (h && h.kind === 'file') return await useHandle(h);
     }
     const f = e.dataTransfer.files[0];
-    if (f) { handle = null; load(await f.text(), f.name); }
+    if (f && isCsv(f.name)) { handle = null; load(await f.text(), f.name); }
   } catch (err) { toast(err.message, true); }
 });
 
 // ---------- filter & sort dropdowns ----------
 // The hidden <select> still holds the options and value; this only replaces how it looks.
-for (const id of ['filterCol', 'filterVal', 'sort']) {
+for (const id of ['filterCol', 'filterVal', 'sort', 'pageSize']) {
   const sel = $(id), wrap = document.createElement('div'), btn = document.createElement('button'), menu = document.createElement('div');
   wrap.className = 'dd';
   btn.type = 'button'; btn.className = 'dd-btn'; btn.innerHTML = '<span></span>';
@@ -1213,7 +1377,8 @@ for (const id of ['filterCol', 'filterVal', 'sort']) {
   sync();
 }
 
-if (hasFS) idbGet('handle').then(h => { if (h) $('resumeBtn').hidden = false; }).catch(() => {});
+$('saveNote').hidden = hasFS;
+paintRecent().catch(() => {});
 </script>
 </body>
 </html>
