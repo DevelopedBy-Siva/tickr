@@ -879,7 +879,7 @@ function render() {
 
   const size = +$('pageSize').value || items.length || 1;
   const key = JSON.stringify([q, fcol, fval, so, showMode, size]);
-  if (key !== pageKey) { pageKey = key; page = 0; $('list').style.minHeight = ''; } // a new search, filter or sort starts at page 1
+  if (key !== pageKey) { pageKey = key; page = 0; } // a new search, filter or sort starts at page 1
   if (jumpTo) {
     const at = items.findIndex(x => x.r === jumpTo);
     if (at >= 0) page = Math.floor(at / size);
@@ -1265,8 +1265,6 @@ document.addEventListener('pointerdown', e => { if (!$('view').contains(e.target
 $('view').addEventListener('keydown', e => { if (e.key === 'Escape') { openView(false); $('viewBtn').focus(); } });
 
 const turnPage = step => {
-  // keep the list's height so a shorter last page doesn't move the arrows or the scroll position
-  $('list').style.minHeight = $('list').offsetHeight + 'px';
   page += step; render();
 };
 $('prevPage').onclick = () => turnPage(-1);
