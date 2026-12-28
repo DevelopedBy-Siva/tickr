@@ -279,22 +279,22 @@
     .hero-row .hr-badge { display:none; }
   }
 
-  .home-cta { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; }
-  #browseBtn { height:44px; padding:0 24px; font-size:15px; font-weight:600; }
-  .hint { margin:0; font-size:13px; color:var(--muted); }
-
-  /* future storage sources */
-  .sources { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .home-cta { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:2px; }
+  #browseBtn, .src-btn {
+    display:inline-flex; align-items:center; justify-content:center; gap:9px;
+    height:44px; padding:0 20px; font-size:14.5px; border-radius:999px;
+  }
+  #browseBtn { padding:0 22px; font-weight:600; }
+  #browseBtn svg { width:18px; height:18px; flex:none; stroke:currentColor; fill:none; }
   .src-btn {
-    display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 12px 0 14px;
-    font-size:13px; font-weight:500; color:var(--muted); background:var(--surface); border:1px solid var(--line); border-radius:999px;
+    font-weight:500; color:var(--text); background:var(--surface); border:1px solid var(--line);
+    box-shadow:var(--shadow);
   }
-  .src-btn:hover { color:var(--text); border-color:var(--accent-ink); background:var(--surface-2); }
-  .src-btn svg { width:16px; height:16px; flex:none; }
-  .soon-tag {
-    font-size:11px; font-weight:600; letter-spacing:.02em; padding:2px 7px; border-radius:999px;
-    background:var(--surface-2); color:var(--muted);
-  }
+  :root[data-theme="dark"] .src-btn { background:#2f3136; border-color:#52565c; }
+  .src-btn:hover { color:var(--accent-ink); border-color:var(--accent-ink); background:var(--accent-soft); }
+  .src-btn svg { width:18px; height:18px; flex:none; }
+  .src-dot { width:7px; height:7px; border-radius:50%; background:var(--ok); flex:none; }
+  .hint { margin:2px 0 0; font-size:13px; color:var(--muted); }
 
   /* sample csv strip */
   .samples {
@@ -390,14 +390,25 @@
   .filehead-title { display:flex; align-items:center; gap:10px; flex:1 1 220px; min-width:0; }
   .filehead h2 { margin:0; font-family:"Bricolage Grotesque",Figtree,sans-serif; font-size:22px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .sync-pill {
-    flex:none; display:inline-flex; align-items:center; gap:6px; height:26px; padding:0 10px;
-    border-radius:999px; font-size:12px; font-weight:500; background:var(--surface-2); color:var(--muted);
+    flex:none; display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 11px;
+    border:1px solid transparent; border-radius:999px; font-size:12px; font-weight:500;
+    background:var(--surface-2); color:var(--muted); cursor:default;
   }
-  .sync-dot { width:7px; height:7px; border-radius:50%; background:var(--muted); }
+  .sync-pill:disabled { opacity:1; cursor:default; }
+  .sync-pill:not(:disabled) { cursor:pointer; }
+  .sync-pill:not(:disabled):hover { filter:brightness(.97); border-color:currentColor; }
+  .sync-dot { width:7px; height:7px; border-radius:50%; background:var(--muted); flex:none; }
   .sync-pill.live { background:var(--ok-soft); color:var(--ok); }
   .sync-pill.live .sync-dot { background:var(--ok); }
   .sync-pill.sample { background:var(--accent-soft); color:var(--accent-ink); }
   .sync-pill.sample .sync-dot { background:var(--accent-ink); }
+  .sync-pill.dirty { background:var(--accent); color:var(--accent-text); font-weight:600; }
+  .sync-pill.dirty .sync-dot { background:var(--accent-text); }
+  .sync-pill.dirty:not(:disabled):hover { filter:brightness(1.08); border-color:transparent; }
+  .sync-pill.warn { background:var(--warn-soft); color:var(--warn); }
+  .sync-pill.warn .sync-dot { background:var(--warn); }
+  .sync-pill.err { background:var(--err-soft); color:var(--err); font-weight:600; }
+  .sync-pill.err .sync-dot { background:var(--err); }
 
   .view { position:relative; }
   #downloadMenu, #viewMenu {
@@ -722,9 +733,74 @@
     font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; white-space:pre;
   }
 
-  /* coming soon modal */
-  .soon-list { margin:12px 0 0; padding-left:18px; color:var(--muted); font-size:14px; line-height:1.7; }
-  .soon-list strong { color:var(--text); }
+  /* cloud storage modals (GitHub & Google Drive) */
+  #ghDlg, #commitDlg { width:min(580px, calc(100vw - 24px)); }
+  .dlg-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+  .dlg-head h2 { margin:0; }
+  .cloud-acct {
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:9px 12px; margin-bottom:12px; background:var(--bg); border:1px solid var(--line); border-radius:10px;
+    font-size:13px;
+  }
+  .cloud-acct strong { color:var(--text); }
+  .cloud-or {
+    display:flex; align-items:center; gap:10px; margin:16px 0 12px; font-size:12px; color:var(--muted);
+  }
+  .cloud-or::before, .cloud-or::after { content:""; flex:1; height:1px; background:var(--line); }
+  .pat-row { display:flex; gap:8px; }
+  .pat-row input {
+    flex:1; min-width:0; font:inherit; color:var(--text); background:var(--bg);
+    border:1px solid var(--line); border-radius:10px; height:40px; padding:0 12px;
+  }
+  .pat-row input:focus { background:var(--surface); border-color:var(--accent-ink); outline:none; }
+  .gh-controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; }
+  .gh-controls input[type=search] { flex:1 1 180px; height:36px; font-size:14px; }
+  .gh-controls select { height:36px; font-size:13px; max-width:170px; }
+  .gh-crumb { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); margin-bottom:10px; }
+  .gh-crumb button { height:28px; padding:0 10px; font-size:12.5px; }
+  .gh-list {
+    max-height:280px; overflow:auto; border:1px solid var(--line); border-radius:10px; background:var(--bg);
+  }
+  .gh-item {
+    display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; height:auto;
+    padding:10px 12px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent;
+    text-align:left; font-size:14px;
+  }
+  .gh-item:last-child { border-bottom:0; }
+  .gh-item:hover { background:var(--surface-2); }
+  .gh-item-main { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500; }
+  .gh-item-meta { flex:none; font-size:12px; color:var(--muted); }
+  .gh-empty { padding:26px 14px; text-align:center; font-size:13.5px; color:var(--muted); }
+
+  /* commit & conflict styles */
+  .commit-target {
+    display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:9px 12px; margin-bottom:14px;
+    background:var(--bg); border:1px solid var(--line); border-radius:10px;
+    font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--text);
+  }
+  .commit-summary { font-size:13.5px; color:var(--muted); margin:0 0 12px; }
+  .commit-summary strong { color:var(--text); }
+  .diff-details { margin-bottom:14px; }
+  .diff-details summary { cursor:pointer; font-size:13px; font-weight:500; color:var(--accent-ink); user-select:none; }
+  .diff-box {
+    margin-top:8px; padding:10px 12px; max-height:210px; overflow:auto; border-radius:10px;
+    background:var(--bg); border:1px solid var(--line);
+    font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; white-space:pre;
+  }
+  .diff-add { color:var(--ok); }
+  .diff-del { color:var(--err); }
+  .conflict-box {
+    padding:12px 14px; margin-bottom:14px; border-radius:10px;
+    background:var(--err-soft); border:1px solid var(--err); color:var(--text); font-size:13.5px;
+  }
+  .conflict-box p { margin:0 0 10px; }
+  .conflict-box .conflict-acts { display:flex; flex-wrap:wrap; gap:8px; }
+  .setup-steps { margin:12px 0 0; padding-left:18px; color:var(--muted); font-size:13.5px; line-height:1.7; }
+  .setup-steps strong { color:var(--text); }
+  .setup-steps code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; background:var(--surface-2); padding:1px 5px; border-radius:4px; color:var(--text); }
+  .drive-kv { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; font-size:13.5px; padding:12px 14px; background:var(--bg); border:1px solid var(--line); border-radius:10px; margin-bottom:14px; }
+  .drive-kv dt { color:var(--muted); }
+  .drive-kv dd { margin:0; font-weight:500; overflow-wrap:anywhere; }
 
   /* shortcuts modal */
   .kbd-grid { display:grid; grid-template-columns:auto 1fr; gap:8px 16px; align-items:center; font-size:14px; }
@@ -732,6 +808,10 @@
     display:inline-block; padding:2px 7px; font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
     background:var(--surface-2); border:1px solid var(--line); border-radius:6px; color:var(--text);
   }
+
+  /* Google Picker overlay */
+  .picker-dialog-bg { z-index:40 !important; }
+  .picker-dialog { z-index:41 !important; max-width:calc(100vw - 24px); max-height:calc(100dvh - 24px); }
 
   /* toast */
   .toast {
@@ -752,6 +832,17 @@
     .pager-label { display:none; }
   }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
+</style>
+<style>
+/* Open CSV as the main action */
+.home-cta { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; max-width:340px; margin:12px auto 0; gap:10px; }
+#browseBtn { grid-column:1/-1; height:48px; font-size:15.5px; box-shadow:0 4px 18px rgba(91,61,245,.4); transition:transform .15s, box-shadow .15s; }
+#browseBtn svg { width:18px; height:18px; }
+#browseBtn:hover { transform:translateY(-2px); box-shadow:0 7px 22px rgba(91,61,245,.5); }
+.home-cta .src-btn { height:40px; padding:0 12px; box-shadow:none; background:transparent; }
+.home-cta .src-btn:hover { background:var(--accent-soft); }
+.samples { margin-top:20px; opacity:.8; }
+@media (prefers-reduced-motion:reduce) { #browseBtn { transition:none; } #browseBtn:hover { transform:none; } }
 </style>
 </head>
 <body>
@@ -829,24 +920,24 @@
       </div>
     </div>
 
-    <div class="home-cta">
-      <button type="button" class="primary" id="browseBtn">Open CSV</button>
+    <div class="home-cta" role="group" aria-label="Open a CSV file">
+      <button type="button" class="primary" id="browseBtn">
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        Open CSV
+      </button>
+      <button type="button" class="src-btn" id="ghOpenBtn">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub Repo
+        <span class="src-dot" id="ghConnDot" hidden aria-label="Connected"></span>
+      </button>
+      <button type="button" class="src-btn" id="driveOpenBtn">
+        <svg viewBox="0 0 87.3 78" aria-hidden="true"><path d="M6.6 66.85l3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8H0c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="M43.65 25L29.9 1.2c-1.35.8-2.5 1.9-3.3 3.3L1.2 48.5A9.06 9.06 0 0 0 0 53h27.5z" fill="#00ac47"/><path d="M73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5H59.8l5.85 11.5z" fill="#ea4335"/><path d="M43.65 25L57.4 1.2C56.05.4 54.5 0 52.9 0H34.4c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="M59.8 53H27.5L13.75 76.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="M73.4 26.5l-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3L43.65 25 59.8 53h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg>
+        Google Drive
+        <span class="src-dot" id="driveConnDot" hidden aria-label="Connected"></span>
+      </button>
     </div>
     <p class="hint">or drop a .csv file anywhere</p>
     <p class="hint" id="saveNote" hidden>In this browser, use Download CSV to save changes to a file.</p>
-
-    <div class="sources" aria-label="Upcoming cloud storage integrations">
-      <button type="button" class="src-btn" data-soon="github">
-        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-        GitHub Repo
-        <span class="soon-tag">Soon</span>
-      </button>
-      <button type="button" class="src-btn" data-soon="drive">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 13H4.5L12 3z"/><path d="M8.5 16l3.5-6 3.5 6"/><path d="M4.5 16l2.5 4h10l2.5-4"/></svg>
-        Google Drive
-        <span class="soon-tag">Soon</span>
-      </button>
-    </div>
 
     <div class="samples" aria-label="Try a sample CSV">
       <span>Try a sample:</span>
@@ -938,7 +1029,7 @@
   <div class="filehead" id="actions" hidden>
     <div class="filehead-title">
       <h2 id="fileName"></h2>
-      <span class="sync-pill" id="syncPill"><span class="sync-dot"></span><span id="syncText"></span></span>
+      <button type="button" class="sync-pill" id="syncPill" disabled><span class="sync-dot"></span><span id="syncText"></span></button>
     </div>
     <button type="button" class="text" id="openBtn">Open</button>
     <div class="view" id="download">
@@ -946,6 +1037,9 @@
       <div id="downloadMenu" role="group" aria-label="More options" hidden>
         <button type="button" id="colsBtn">Customize workspace…</button>
         <button type="button" id="inspectBtn">Inspect CSV &amp; columns</button>
+        <div class="menu-label">Open from cloud</div>
+        <button type="button" id="menuGhBtn">GitHub Repo…</button>
+        <button type="button" id="menuDriveBtn">Google Drive…</button>
         <div class="menu-label">Download CSV</div>
         <button type="button" data-dl="original">Original</button>
         <button type="button" data-dl="all">With added items</button>
@@ -1126,14 +1220,168 @@
   </div>
 </dialog>
 
-<!-- Coming soon modal (GitHub & Google Drive) -->
-<dialog id="soonDlg" aria-labelledby="soonTitle">
-  <h2 id="soonTitle">Coming soon</h2>
-  <p class="hint" id="soonDesc" style="font-size:14px;line-height:1.55;color:var(--text)"></p>
-  <ul class="soon-list" id="soonBullets"></ul>
+<!-- GitHub Repo Picker modal -->
+<dialog id="ghDlg" aria-labelledby="ghDlgTitle">
+  <div class="dlg-head">
+    <h2 id="ghDlgTitle">Open from GitHub</h2>
+    <button type="button" class="icon" id="ghDlgClose" aria-label="Close">&times;</button>
+  </div>
+
+  <!-- Not connected -->
+  <div id="ghAuthView">
+    <p class="hint" style="font-size:14px;line-height:1.55;margin-bottom:14px;color:var(--text)">
+      Open any <code>.csv</code> from a GitHub repository and commit your progress straight back to your branch. Files flow directly between your browser and GitHub.
+    </p>
+    <div id="ghOAuthWrap" hidden>
+      <button type="button" class="primary" id="ghOAuthBtn" style="width:100%">Continue with GitHub</button>
+      <div class="cloud-or">or connect with a fine-grained token</div>
+    </div>
+    <form id="ghPatForm" class="field" style="margin-bottom:8px">
+      <label for="ghPatInput">Fine-grained Personal Access Token</label>
+      <div class="pat-row">
+        <input type="password" id="ghPatInput" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+        <button type="submit" class="primary" id="ghPatSubmit">Connect</button>
+      </div>
+      <p class="field-hint">
+        Grant <strong>Contents: Read and write</strong> on only the repository you want to use. Stored in this browser tab only (<code>sessionStorage</code>).
+      </p>
+    </form>
+    <p class="hint" id="ghOAuthNote" hidden style="margin-top:10px;line-height:1.5">
+      Tip: Deploy <code>api/github-token.js</code> with <code>GITHUB_CLIENT_ID</code> &amp; <code>GITHUB_CLIENT_SECRET</code> on Vercel to enable 1-click GitHub Sign-In above.
+    </p>
+  </div>
+
+  <!-- Connected browser -->
+  <div id="ghBrowseView" hidden>
+    <div class="cloud-acct">
+      <span>Signed in as <strong id="ghUserLbl"></strong></span>
+      <div style="display:flex;align-items:center;gap:4px">
+        <a class="text" id="ghManageReposLink" href="#" style="display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--accent-ink);text-decoration:none" hidden>Manage repos</a>
+        <button type="button" class="text" id="ghSignOutBtn" style="height:28px;font-size:12.5px">Disconnect</button>
+      </div>
+    </div>
+
+    <div id="ghRepoStep">
+      <div class="gh-controls">
+        <input type="search" id="ghRepoSearch" placeholder="Filter repositories…" aria-label="Filter repositories">
+      </div>
+      <div class="gh-list" id="ghRepoList"></div>
+    </div>
+
+    <div id="ghFileStep" hidden>
+      <div class="gh-crumb">
+        <button type="button" id="ghBackRepos">&larr; Repos</button>
+        <strong id="ghRepoName" style="color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></strong>
+      </div>
+      <div class="gh-controls">
+        <input type="search" id="ghFileSearch" placeholder="Filter .csv files…" aria-label="Filter CSV files">
+        <select id="ghBranchSel" aria-label="Branch"></select>
+      </div>
+      <div class="gh-list" id="ghFileList"></div>
+    </div>
+  </div>
+</dialog>
+
+<!-- GitHub Commit / Sync modal -->
+<dialog id="commitDlg" aria-labelledby="commitTitle">
+  <div class="dlg-head">
+    <h2 id="commitTitle">GitHub sync</h2>
+    <button type="button" class="icon" id="commitClose" aria-label="Close">&times;</button>
+  </div>
+  <div class="commit-target" id="commitTarget"></div>
+  <div class="conflict-box" id="commitConflict" hidden>
+    <p><strong>File changed on GitHub.</strong> Someone else updated this CSV since you opened it. Reload the latest version or download a local backup of your current edits first.</p>
+    <div class="conflict-acts">
+      <button type="button" id="commitDownloadBackup">Download local backup</button>
+      <button type="button" class="primary" id="commitReloadLatest">Reload latest from GitHub</button>
+    </div>
+  </div>
+  <div class="conflict-box" id="commitPermBox" hidden>
+    <p><strong>Write access required.</strong> Tickr CSV isn't installed on this repository yet. Install it on this repo on GitHub, then retry your commit.</p>
+    <div class="conflict-acts">
+      <a class="gh" id="commitGrantLink" href="#" style="height:36px;padding:0 14px;background:var(--accent);color:var(--accent-text);border-color:var(--accent)">Install on this repo</a>
+    </div>
+  </div>
+  <p class="commit-summary" id="commitSummary"></p>
+  <details class="diff-details" id="commitDiffWrap">
+    <summary>Preview CSV diff</summary>
+    <pre class="diff-box" id="commitDiff"></pre>
+  </details>
+  <form id="commitForm">
+    <div class="field" id="commitMsgField">
+      <label for="commitMsg">Commit message</label>
+      <input type="text" id="commitMsg" placeholder="Update CSV via Tickr" autocomplete="off">
+    </div>
+    <div class="dlg-foot">
+      <button type="button" id="commitPullBtn" style="margin-right:auto">Pull latest</button>
+      <button type="button" id="commitCancel">Close</button>
+      <button type="submit" class="primary" id="commitSubmitBtn">Commit</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Google Drive Setup Guidance modal (shown if CLOUD_CONFIG keys are blank) -->
+<dialog id="driveSetupDlg" aria-labelledby="driveSetupTitle">
+  <div class="dlg-head">
+    <h2 id="driveSetupTitle">Connect Google Drive</h2>
+    <button type="button" class="icon" id="driveSetupClose" aria-label="Close">&times;</button>
+  </div>
+  <p class="hint" style="font-size:14px;line-height:1.55;color:var(--text)">
+    Google Drive sync runs 100% in the browser using the non-sensitive <code>drive.file</code> scope (Tickr only sees the exact <code>.csv</code> files you pick). Add your Google Cloud keys to <code>CLOUD_CONFIG</code> in <code>index.html</code> to activate it:
+  </p>
+  <ol class="setup-steps">
+    <li>Enable <strong>Google Drive API</strong> and <strong>Google Picker API</strong> in Google Cloud Console.</li>
+    <li>Create an <strong>OAuth 2.0 Web Client ID</strong> with Authorized JavaScript origin <code>https://gettickr.vercel.app</code>.</li>
+    <li>Create a browser-restricted <strong>API Key</strong> and copy your <strong>Project Number</strong> (App ID).</li>
+    <li>Add <code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_API_KEY</code>, and <code>GOOGLE_APP_ID</code> in Vercel Environment Variables (or paste them into <code>CLOUD_CONFIG</code> in <code>index.html</code>).</li>
+  </ol>
   <div class="dlg-foot">
-    <a class="gh" href="https://github.com/DevelopedBy-Siva/tickr" target="_blank" rel="noopener noreferrer" style="height:40px;padding:0 16px">Follow on GitHub</a>
-    <button type="button" class="primary" id="soonClose">Got it</button>
+    <button type="button" class="primary" id="driveSetupOk">Got it</button>
+  </div>
+</dialog>
+
+<!-- Google Drive Connected modal (pick file, switch account, or disconnect) -->
+<dialog id="driveDlg" aria-labelledby="driveDlgTitle">
+  <div class="dlg-head">
+    <h2 id="driveDlgTitle">Google Drive</h2>
+    <button type="button" class="icon" id="driveDlgClose" aria-label="Close">&times;</button>
+  </div>
+  <div class="cloud-acct">
+    <span>Connected to <strong>Google Drive</strong></span>
+    <button type="button" class="text" id="driveDlgDisconnectBtn" style="height:28px;font-size:12.5px">Disconnect</button>
+  </div>
+  <p class="hint" style="font-size:13.5px;line-height:1.5;margin-bottom:4px">
+    Pick a <code>.csv</code> file from Drive to open and auto-save changes back to it, or switch to a different Google account.
+  </p>
+  <div class="dlg-foot">
+    <button type="button" id="driveSwitchBtn" style="margin-right:auto">Switch account</button>
+    <button type="button" class="primary" id="drivePickBtn">Pick a CSV file</button>
+  </div>
+</dialog>
+
+<!-- Google Drive Status / Conflict modal -->
+<dialog id="driveStatusDlg" aria-labelledby="driveStatusTitle">
+  <div class="dlg-head">
+    <h2 id="driveStatusTitle">Google Drive sync</h2>
+    <button type="button" class="icon" id="driveStatusClose" aria-label="Close">&times;</button>
+  </div>
+  <div class="conflict-box" id="driveConflict" hidden>
+    <p><strong>File modified externally on Drive.</strong> Auto-save paused so your work isn't overwritten silently.</p>
+    <div class="conflict-acts">
+      <button type="button" id="driveDownloadBackup">Download local backup</button>
+      <button type="button" id="driveReloadLatest">Reload from Drive</button>
+      <button type="button" class="primary" id="driveForceSave">Overwrite Drive file</button>
+    </div>
+  </div>
+  <dl class="drive-kv">
+    <dt>File</dt><dd id="driveInfoName"></dd>
+    <dt>Status</dt><dd id="driveInfoState"></dd>
+    <dt>Last synced</dt><dd id="driveInfoTime"></dd>
+  </dl>
+  <div class="dlg-foot">
+    <button type="button" id="driveDisconnectBtn" style="margin-right:auto">Disconnect</button>
+    <button type="button" id="driveReloadBtn">Reload</button>
+    <button type="button" class="primary" id="driveSaveNowBtn">Save now</button>
   </div>
 </dialog>
 
@@ -1159,6 +1407,20 @@
 
 <script>
 const $ = id => document.getElementById(id);
+
+// Cloud storage configuration:
+// - Google Drive runs 100% in the browser using the non-sensitive `drive.file` scope.
+// - GitHub works immediately with a fine-grained PAT, or 1-click OAuth when
+//   `api/github-token.js` is deployed on Vercel with GITHUB_CLIENT_ID & GITHUB_CLIENT_SECRET.
+const CLOUD_CONFIG = {
+  googleClientId: '',       // Optional override; auto-discovered from Vercel env (GOOGLE_CLIENT_ID)
+  googleApiKey: '',         // Optional override; auto-discovered from Vercel env (GOOGLE_API_KEY)
+  googleAppId: '',          // Optional override; auto-discovered from Vercel env (GOOGLE_APP_ID)
+  githubAppSlug: 'tickr-workspace', // GitHub App slug for 1-click Install & Authorize (github.com/apps/<slug>)
+  githubClientId: '',       // Optional override; auto-discovered from Vercel env (GITHUB_CLIENT_ID)
+  githubTokenEndpoint: '/api/github-token'
+};
+
 const DONE_COL = '__tickr_completed__';
 const IMP_COL = '__tickr_important__';
 const NOTE_COL = '__tickr_note__';
@@ -1221,6 +1483,7 @@ const SAMPLES = {
 };
 
 let handle = null, fileName = '', fileSource = 'local', delim = ',', eol = '\n';
+let cloudRef = null; // { type:'github', owner, repo, branch, path, sha, cleanSnapshot, dirtyCount, conflict } | { type:'drive', fileId, name, headRevisionId, lastSavedAt, conflict, state }
 let header = [], rows = [];
 let doneIdx = -1, impIdx = -1, noteIdx = -1, addedIdx = -1, hideIdx = -1, statusIdx = -1;
 let cfg = null;
@@ -1348,6 +1611,13 @@ function load(text, name, source = 'local', forceSetup = false) {
   document.title = name + ' – Tickr';
   $('search').value = ''; showMode = 'all'; page = 0;
 
+  if (source !== 'github' && source !== 'drive') cloudRef = null;
+  if (cloudRef?.type === 'github') {
+    cloudRef.cleanSnapshot = serialize();
+    cloudRef.dirtyCount = 0;
+    cloudRef.conflict = false;
+  }
+
   cfg = forceSetup ? null : loadCfg();
   if (cfg) {
     applyCfg();
@@ -1361,7 +1631,16 @@ function load(text, name, source = 'local', forceSetup = false) {
   }
 }
 
+function confirmLeaveCloud() {
+  if (cloudRef?.type === 'github' && cloudRef.dirtyCount > 0) {
+    return confirm(`You have ${cloudRef.dirtyCount} uncommitted GitHub ${cloudRef.dirtyCount === 1 ? 'edit' : 'edits'}. Leave without committing?`);
+  }
+  return true;
+}
+
 function goHome() {
+  if (!confirmLeaveCloud()) return;
+  if (cloudRef?.type === 'drive' && driveSaveTimer) flushDriveSave(true);
   closeSheet(true);
   $('actions').hidden = true;
   $('app').hidden = true;
@@ -1371,13 +1650,60 @@ function goHome() {
   $('drop').hidden = false;
   document.title = 'Tickr – Turn any CSV into a checklist';
   paintRecent().catch(() => {});
+  paintCloudDots();
   heroStartAuto();
 }
 $('logoBtn').onclick = () => { if ($('drop').hidden) goHome(); };
 
 function updateSyncPill(state = 'saved') {
   const pill = $('syncPill'), txt = $('syncText');
-  pill.classList.remove('live', 'sample');
+  pill.classList.remove('live', 'sample', 'dirty', 'warn', 'err');
+  pill.disabled = true;
+  pill.title = '';
+
+  if (fileSource === 'github' && cloudRef?.type === 'github') {
+    pill.disabled = false;
+    if (cloudRef.conflict) {
+      pill.classList.add('err');
+      txt.textContent = 'Conflict · Resolve';
+      pill.title = 'Click to resolve GitHub conflict';
+    } else if (state === 'saving') {
+      pill.classList.add('warn');
+      txt.textContent = 'Committing…';
+    } else if (cloudRef.dirtyCount > 0) {
+      pill.classList.add('dirty');
+      txt.textContent = `${cloudRef.dirtyCount} ${cloudRef.dirtyCount === 1 ? 'edit' : 'edits'} · Commit`;
+      pill.title = `Commit changes to ${cloudRef.owner}/${cloudRef.repo} (${cloudRef.branch})`;
+    } else {
+      pill.classList.add('live');
+      txt.textContent = `Synced · ${cloudRef.branch}`;
+      pill.title = `${cloudRef.owner}/${cloudRef.repo} · ${cloudRef.path}`;
+    }
+    return;
+  }
+
+  if (fileSource === 'drive' && cloudRef?.type === 'drive') {
+    pill.disabled = false;
+    if (cloudRef.conflict) {
+      pill.classList.add('err');
+      txt.textContent = 'Drive conflict · Resolve';
+      pill.title = 'Click to resolve Google Drive conflict';
+    } else if (state === 'error' || cloudRef.state === 'error') {
+      pill.classList.add('err');
+      txt.textContent = 'Drive sync paused';
+      pill.title = 'Click to retry or reconnect Google Drive';
+    } else if (state === 'saving' || driveSaveTimer) {
+      pill.classList.add('warn');
+      txt.textContent = 'Saving to Drive…';
+      pill.title = 'Saving changes to Google Drive';
+    } else {
+      pill.classList.add('live');
+      txt.textContent = 'Saved to Drive';
+      pill.title = 'Click for Google Drive sync options';
+    }
+    return;
+  }
+
   if (fileSource === 'sample') {
     pill.classList.add('sample');
     txt.textContent = 'Sample · Download to keep';
@@ -1634,10 +1960,34 @@ function buildTabs() {
 }
 
 // ---------- save & recent ----------
+function computeDirtyCount(cleanText, currentText) {
+  if (!cleanText || cleanText === currentText) return 0;
+  const a = cleanText.split(/\r?\n/);
+  const b = currentText.split(/\r?\n/);
+  let diff = 0;
+  const max = Math.max(a.length, b.length);
+  for (let i = 1; i < max; i++) {
+    if ((a[i] || '') !== (b[i] || '')) diff++;
+  }
+  return Math.max(diff, 1);
+}
+
 async function save(silent) {
   const text = serialize();
   remember(text);
   try { localStorage.setItem('csvtodo:backup', JSON.stringify({ name: fileName, text, source: fileSource })); } catch {}
+
+  if (fileSource === 'github' && cloudRef?.type === 'github') {
+    cloudRef.dirtyCount = computeDirtyCount(cloudRef.cleanSnapshot, text);
+    updateSyncPill('saved');
+    return;
+  }
+
+  if (fileSource === 'drive' && cloudRef?.type === 'drive') {
+    if (!silent) scheduleDriveSave();
+    return;
+  }
+
   if (!handle) return;
   updateSyncPill('saving');
   saving = saving.then(async () => {
@@ -1656,7 +2006,9 @@ async function save(silent) {
 
 async function useHandle(h) {
   if (!isCsv(h.name)) return;
+  if (!confirmLeaveCloud()) return;
   if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return toast('Write permission was denied.', true);
+  cloudRef = null;
   handle = h;
   try { await idbSet('handle', h); } catch {}
   const f = await h.getFile();
@@ -1671,6 +2023,7 @@ function isCsv(name) {
 }
 
 async function openPicker() {
+  if (!confirmLeaveCloud()) return;
   if (hasFS) {
     try {
       const [h] = await showOpenFilePicker();
@@ -1689,17 +2042,27 @@ async function openPicker() {
 }
 
 let recentQueue = Promise.resolve();
-const isSameRecent = async (e, h, name, src) => h ? !!e.handle && await h.isSameEntry(e.handle) : !e.handle && e.name === name && (e.source || 'local') === src;
+const cloudKeyOf = m => !m ? '' : m.type === 'github' ? `gh:${m.owner}/${m.repo}@${m.branch}:${m.path}` : m.type === 'drive' ? `gd:${m.fileId}` : '';
+const isSameRecent = async (e, h, name, src, cm) => {
+  if (cm) return cloudKeyOf(e.cloudMeta) === cloudKeyOf(cm);
+  if (h) return !!e.handle && await h.isSameEntry(e.handle);
+  return !e.handle && !e.cloudMeta && e.name === name && (e.source || 'local') === src;
+};
 
 function remember(text) {
   const h = handle, name = fileName, src = fileSource;
+  const cm = cloudRef?.type === 'github'
+    ? { type: 'github', owner: cloudRef.owner, repo: cloudRef.repo, branch: cloudRef.branch, path: cloudRef.path }
+    : cloudRef?.type === 'drive'
+      ? { type: 'drive', fileId: cloudRef.fileId }
+      : null;
   const counted = rows.filter(r => r[hideIdx] !== '1');
   const done = counted.filter(r => isRowDone(r)).length;
-  const entry = { name, source: src, handle: h, text: h ? null : text, total: counted.length, done };
+  const entry = { name, source: src, handle: h, cloudMeta: cm, text: (h || cm) ? null : text, total: counted.length, done };
   recentQueue = recentQueue.then(async () => {
     const list = await idbGet('recent') || [];
     const others = [];
-    for (const e of list) if (!await isSameRecent(e, h, name, src)) others.push(e);
+    for (const e of list) if (!await isSameRecent(e, h, name, src, cm)) others.push(e);
     await idbSet('recent', [entry, ...others].slice(0, 5));
   }).catch(() => {});
 }
@@ -1707,8 +2070,16 @@ function remember(text) {
 async function openRecent(e) {
   try {
     pendingSampleMeta = null;
-    if (e.handle) await useHandle(e.handle);
-    else { handle = null; load(e.text, e.name, e.source || 'local'); }
+    if (e.cloudMeta?.type === 'github') {
+      await openGitHubFile(e.cloudMeta.owner, e.cloudMeta.repo, e.cloudMeta.branch, e.cloudMeta.path);
+    } else if (e.cloudMeta?.type === 'drive') {
+      await openDriveFileById(e.cloudMeta.fileId, e.name);
+    } else if (e.handle) {
+      await useHandle(e.handle);
+    } else {
+      cloudRef = null; handle = null;
+      load(e.text, e.name, e.source || 'local');
+    }
   } catch (err) {
     toast(err.name === 'NotFoundError' ? 'That file has moved or been deleted.' : err.message, true);
   }
@@ -1724,7 +2095,7 @@ async function paintRecent() {
   $('recentList').replaceChildren(...list.map((e, i) => {
     const row = document.createElement('div');
     row.className = 'recent-row';
-    const srcLabel = e.source === 'sample' ? 'Sample' : 'Local';
+    const srcLabel = { sample: 'Sample', github: 'GitHub', drive: 'Drive', local: 'Local' }[e.source || 'local'] || 'Local';
     row.innerHTML = `<button type="button" class="recent-open">
       <span class="recent-name"><span>${esc(e.name)}</span><span class="src-pill">${srcLabel}</span></span>
       <span class="recent-meta">${e.total === undefined ? '' : `${e.done} of ${e.total} done`} &rsaquo;</span>
@@ -2139,7 +2510,7 @@ function flushNote(silent = false) {
     setNoteStatus('Saved');
     render();
     save(silent);
-    if (!silent && !handle) toast('Note kept. Use Download CSV to save it to a file.');
+    if (!silent && !handle && !cloudRef) toast('Note kept. Use Download CSV to save it to a file.');
   }
 }
 
@@ -2393,7 +2764,7 @@ function addItem(e) {
     if ($('filterVal').selectedIndex < 0) $('filterVal').value = '';
   }
   render(); save();
-  if (!handle) toast(editing ? 'Item saved. Use Download CSV to save it to a file.' : 'Item added. Use Download CSV to save it to a file.');
+  if (!handle && !cloudRef) toast(editing ? 'Item saved. Use Download CSV to save it to a file.' : 'Item added. Use Download CSV to save it to a file.');
 }
 
 function closeAdd() {
@@ -2438,37 +2809,748 @@ function openInspect() {
 $('inspectBtn').onclick = () => { openDownload(false); openInspect(); };
 $('inspectClose').onclick = () => $('inspectDlg').close();
 
-// ---------- coming soon modal (GitHub & Drive) ----------
-const SOON_COPY = {
-  github: {
-    title: 'GitHub Repo Sync · Coming soon',
-    desc: 'Keep your checklist CSV right inside any GitHub repository and use Tickr as a fast visual workspace on top of it—with zero vendor lock-in.',
-    bullets: [
-      '<strong>Open any CSV directly from a repo</strong> (checklists, QA suites, or team playbooks).',
-      '<strong>Commit progress straight back to your branch</strong> with a clean diff on <code>__tickr_*</code> columns.',
-      '<strong>Built for teams</strong> who want version history without moving files into a separate database.'
-    ]
-  },
-  drive: {
-    title: 'Google Drive Sync · Coming soon',
-    desc: 'Open CSVs stored in Google Drive and keep your checkmarks, review verdicts, and Markdown notes synced back to the same file.',
-    bullets: [
-      '<strong>Pick files straight from Drive</strong> across any browser—including Safari and Firefox.',
-      '<strong>Auto-save directly to your Drive file</strong> so progress follows you across devices.',
-      '<strong>Zero Tickr cloud database</strong>—your files stay inside your own Google Drive.'
-    ]
+// ---------- cloud helpers (UTF-8 Base64 + lazy script loader) ----------
+function b64DecodeUtf8(b64) {
+  const bin = atob(String(b64).replace(/\s+/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function b64EncodeUtf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+
+const loadedScripts = new Map();
+function loadScript(srcUrl) {
+  if (loadedScripts.has(srcUrl)) return loadedScripts.get(srcUrl);
+  const p = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = srcUrl; s.async = true; s.defer = true;
+    s.onload = () => res();
+    s.onerror = () => { loadedScripts.delete(srcUrl); rej(new Error('Failed to load ' + srcUrl)); };
+    document.head.append(s);
+  });
+  loadedScripts.set(srcUrl, p);
+  return p;
+}
+
+// ---------- GitHub Repo integration ----------
+let ghToken = '';
+let ghUser = null;
+let ghClientIdResolved = CLOUD_CONFIG.githubClientId.trim();
+let ghOAuthChecked = Boolean(ghClientIdResolved);
+let ghReposCache = [];
+let ghSelectedRepo = null;
+let ghFilesCache = [];
+let ghPendingRecent = null;
+
+try { ghToken = sessionStorage.getItem('tickr:gh_token') || ''; } catch {}
+
+function paintCloudDots() {
+  $('ghConnDot').hidden = !ghToken;
+  $('driveConnDot').hidden = !driveToken;
+}
+
+function setGhToken(tok) {
+  ghToken = tok || '';
+  try {
+    if (ghToken) sessionStorage.setItem('tickr:gh_token', ghToken);
+    else sessionStorage.removeItem('tickr:gh_token');
+  } catch {}
+  if (!ghToken) { ghUser = null; ghReposCache = []; ghSelectedRepo = null; ghFilesCache = []; }
+  paintCloudDots();
+}
+
+let cloudConfigPromise = null;
+async function resolveCloudConfig() {
+  if (ghOAuthChecked) return;
+  if (!CLOUD_CONFIG.githubTokenEndpoint || location.protocol === 'file:') return;
+  if (!cloudConfigPromise) {
+    cloudConfigPromise = (async () => {
+      try {
+        const res = await fetch(CLOUD_CONFIG.githubTokenEndpoint, { method: 'GET' });
+        if (res.ok) {
+          const data = await res.json();
+          ghOAuthChecked = true;
+          if (!ghClientIdResolved && data.configured && data.clientId) {
+            ghClientIdResolved = data.clientId;
+          }
+          if (data.googleConfigured) {
+            if (!CLOUD_CONFIG.googleClientId.trim() && data.googleClientId) CLOUD_CONFIG.googleClientId = data.googleClientId;
+            if (!CLOUD_CONFIG.googleApiKey.trim() && data.googleApiKey) CLOUD_CONFIG.googleApiKey = data.googleApiKey;
+            if (!CLOUD_CONFIG.googleAppId.trim() && data.googleAppId) CLOUD_CONFIG.googleAppId = data.googleAppId;
+          }
+        }
+      } catch {} finally {
+        cloudConfigPromise = null;
+      }
+    })();
+  }
+  await cloudConfigPromise;
+}
+
+async function resolveGhOAuthConfig() {
+  if (!ghClientIdResolved) await resolveCloudConfig();
+  return ghClientIdResolved;
+}
+
+async function showGhAuthView() {
+  $('ghBrowseView').hidden = true;
+  $('ghAuthView').hidden = false;
+  const cid = await resolveGhOAuthConfig();
+  $('ghOAuthWrap').hidden = !cid;
+  $('ghOAuthNote').hidden = Boolean(cid);
+  $('ghPatInput').value = '';
+  if (!cid) $('ghPatInput').focus();
+}
+
+async function ghFetch(path, opts = {}) {
+  if (!ghToken) throw new Error('Not signed in to GitHub.');
+  const res = await fetch('https://api.github.com' + path, {
+    ...opts,
+    headers: {
+      'Accept': 'application/vnd.github+json',
+      'Authorization': 'Bearer ' + ghToken,
+      'X-GitHub-Api-Version': '2022-11-28',
+      ...(opts.headers || {})
+    }
+  });
+  if (res.status === 401) {
+    setGhToken('');
+    throw new Error('GitHub token expired or invalid. Please reconnect.');
+  }
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch {}
+  if (!res.ok) {
+    const err = new Error(data?.message || `GitHub error (${res.status})`);
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+function ghEncodePath(path) {
+  return path.split('/').map(encodeURIComponent).join('/');
+}
+
+async function openGitHubDialog() {
+  if (!$('app').hidden && !confirmLeaveCloud()) return;
+  $('ghDlg').showModal();
+  if (ghToken) await showGhBrowse();
+  else await showGhAuthView();
+}
+
+async function showGhBrowse() {
+  $('ghAuthView').hidden = true;
+  $('ghBrowseView').hidden = false;
+  $('ghRepoStep').hidden = false;
+  $('ghFileStep').hidden = true;
+  $('ghRepoSearch').value = '';
+  $('ghRepoList').innerHTML = '<div class="gh-empty">Loading repositories…</div>';
+
+  const installUrl = CLOUD_CONFIG.githubAppSlug.trim()
+    ? `https://github.com/apps/${encodeURIComponent(CLOUD_CONFIG.githubAppSlug.trim())}/installations/new`
+    : '';
+  $('ghManageReposLink').hidden = !installUrl;
+  if (installUrl) $('ghManageReposLink').href = installUrl;
+
+  try {
+    if (!ghUser) ghUser = await ghFetch('/user');
+    $('ghUserLbl').textContent = '@' + ghUser.login;
+    ghReposCache = await ghFetch('/user/repos?sort=updated&per_page=100&affiliation=owner,collaborator,organization_member');
+    paintGhRepos();
+  } catch (err) {
+    toast(err.message, true);
+    if (!ghToken) {
+      await showGhAuthView();
+    } else {
+      $('ghRepoList').innerHTML = `<div class="gh-empty">${esc(err.message)}</div>`;
+    }
+  }
+}
+
+function paintGhRepos() {
+  const q = $('ghRepoSearch').value.trim().toLowerCase();
+  const list = ghReposCache.filter(r => !q || r.full_name.toLowerCase().includes(q));
+  if (!list.length) {
+    $('ghRepoList').innerHTML = '<div class="gh-empty">No matching repositories found.</div>';
+    return;
+  }
+  $('ghRepoList').innerHTML = list.map(r => `
+    <button type="button" class="gh-item" data-gh-repo="${esc(r.full_name)}" data-gh-branch="${esc(r.default_branch)}">
+      <span class="gh-item-main">${esc(r.full_name)}</span>
+      <span class="gh-item-meta">${r.private ? 'Private' : 'Public'} · ${esc(r.default_branch)}</span>
+    </button>
+  `).join('');
+}
+
+async function selectGhRepo(fullName, defaultBranch) {
+  const [owner, repo] = fullName.split('/');
+  ghSelectedRepo = { owner, repo, branch: defaultBranch };
+  $('ghRepoStep').hidden = true;
+  $('ghFileStep').hidden = false;
+  $('ghRepoName').textContent = fullName;
+  $('ghFileSearch').value = '';
+  $('ghBranchSel').innerHTML = `<option value="${esc(defaultBranch)}">${esc(defaultBranch)}</option>`;
+  $('ghFileList').innerHTML = '<div class="gh-empty">Scanning for .csv files…</div>';
+
+  try {
+    const branches = await ghFetch(`/repos/${owner}/${repo}/branches?per_page=50`);
+    if (branches.length) {
+      $('ghBranchSel').innerHTML = branches.map(b => `<option value="${esc(b.name)}">${esc(b.name)}</option>`).join('');
+      $('ghBranchSel').value = branches.some(b => b.name === defaultBranch) ? defaultBranch : branches[0].name;
+      ghSelectedRepo.branch = $('ghBranchSel').value;
+    }
+  } catch {}
+  await loadGhBranchFiles(ghSelectedRepo.branch);
+}
+
+async function loadGhBranchFiles(branch) {
+  if (!ghSelectedRepo) return;
+  ghSelectedRepo.branch = branch;
+  $('ghFileList').innerHTML = '<div class="gh-empty">Loading .csv files…</div>';
+  try {
+    const { owner, repo } = ghSelectedRepo;
+    const tree = await ghFetch(`/repos/${owner}/${repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
+    ghFilesCache = (tree.tree || []).filter(item => item.type === 'blob' && /\.csv$/i.test(item.path));
+    paintGhFiles();
+  } catch (err) {
+    $('ghFileList').innerHTML = `<div class="gh-empty">${esc(err.message)}</div>`;
+  }
+}
+
+function paintGhFiles() {
+  const q = $('ghFileSearch').value.trim().toLowerCase();
+  const list = ghFilesCache.filter(f => !q || f.path.toLowerCase().includes(q));
+  if (!list.length) {
+    $('ghFileList').innerHTML = `<div class="gh-empty">${q ? 'No .csv files match your search.' : 'No .csv files found on this branch.'}</div>`;
+    return;
+  }
+  $('ghFileList').innerHTML = list.map(f => `
+    <button type="button" class="gh-item" data-gh-file="${esc(f.path)}">
+      <span class="gh-item-main">${esc(f.path)}</span>
+      <span class="gh-item-meta">${f.size ? Math.max(1, Math.round(f.size / 1024)) + ' KB' : 'CSV'}</span>
+    </button>
+  `).join('');
+}
+
+async function openGitHubFile(owner, repo, branch, path) {
+  if (!ghToken) {
+    ghPendingRecent = { owner, repo, branch, path };
+    toast('Sign in to GitHub to open this file.');
+    return openGitHubDialog();
+  }
+  toast('Opening from GitHub…');
+  const data = await ghFetch(`/repos/${owner}/${repo}/contents/${ghEncodePath(path)}?ref=${encodeURIComponent(branch)}`);
+  let text = '';
+  if (data.content && data.encoding === 'base64') {
+    text = b64DecodeUtf8(data.content);
+  } else if (data.sha) {
+    // Fallback for files > 1 MB where Contents API omits inline content
+    const blob = await ghFetch(`/repos/${owner}/${repo}/git/blobs/${data.sha}`);
+    text = b64DecodeUtf8(blob.content || '');
+  }
+  handle = null;
+  pendingSampleMeta = null;
+  cloudRef = {
+    type: 'github', owner, repo, branch, path, sha: data.sha,
+    htmlUrl: data.html_url || '', cleanSnapshot: '', dirtyCount: 0, conflict: false
+  };
+  if ($('ghDlg').open) $('ghDlg').close();
+  const baseName = path.split('/').pop() || path;
+  load(text, baseName, 'github');
+  toast(`Opened ${baseName} from ${owner}/${repo}`);
+}
+
+function buildLineDiffHtml(oldText, newText) {
+  const a = (oldText || '').split(/\r?\n/);
+  const b = (newText || '').split(/\r?\n/);
+  const out = [];
+  const max = Math.max(a.length, b.length);
+  for (let i = 0; i < max; i++) {
+    const la = a[i], lb = b[i];
+    if (la === lb) continue;
+    if (la !== undefined && la !== '') out.push(`<span class="diff-del">- ${esc(la)}</span>`);
+    if (lb !== undefined && lb !== '') out.push(`<span class="diff-add">+ ${esc(lb)}</span>`);
+    if (out.length >= 80) { out.push('… (more changes omitted)'); break; }
+  }
+  return out.length ? out.join('\n') : 'No changes.';
+}
+
+function openCommitDialog() {
+  if (cloudRef?.type !== 'github') return;
+  const currentText = serialize();
+  cloudRef.dirtyCount = computeDirtyCount(cloudRef.cleanSnapshot, currentText);
+  $('commitTarget').textContent = `${cloudRef.owner}/${cloudRef.repo} · ${cloudRef.branch} · ${cloudRef.path}`;
+  $('commitConflict').hidden = !cloudRef.conflict;
+  $('commitPermBox').hidden = true;
+
+  const n = cloudRef.dirtyCount;
+  $('commitSummary').innerHTML = n > 0
+    ? `<strong>${n} ${n === 1 ? 'row' : 'rows'} changed</strong> compared to the version on <code>${esc(cloudRef.branch)}</code>.`
+    : `Up to date with <code>${esc(cloudRef.branch)}</code>. No uncommitted edits.`;
+  $('commitDiffWrap').hidden = n === 0;
+  $('commitDiffWrap').open = false;
+  if (n > 0) $('commitDiff').innerHTML = buildLineDiffHtml(cloudRef.cleanSnapshot, currentText);
+
+  $('commitMsgField').hidden = n === 0;
+  if (!$('commitMsg').value.trim()) $('commitMsg').value = `Update ${fileName} via Tickr`;
+  $('commitSubmitBtn').disabled = n === 0;
+  $('commitSubmitBtn').textContent = `Commit to ${cloudRef.branch}`;
+  $('commitDlg').showModal();
+  if (n > 0) $('commitMsg').select();
+}
+
+async function commitGitHubFile(e) {
+  e.preventDefault();
+  if (cloudRef?.type !== 'github' || cloudRef.dirtyCount === 0) return;
+  const msg = $('commitMsg').value.trim() || `Update ${fileName} via Tickr`;
+  const text = serialize();
+  $('commitSubmitBtn').disabled = true;
+  updateSyncPill('saving');
+
+  try {
+    const res = await ghFetch(`/repos/${cloudRef.owner}/${cloudRef.repo}/contents/${ghEncodePath(cloudRef.path)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: msg,
+        content: b64EncodeUtf8(text),
+        sha: cloudRef.sha,
+        branch: cloudRef.branch
+      })
+    });
+    cloudRef.sha = res.content.sha;
+    cloudRef.cleanSnapshot = text;
+    cloudRef.dirtyCount = 0;
+    cloudRef.conflict = false;
+    $('commitMsg').value = '';
+    $('commitDlg').close();
+    updateSyncPill('saved');
+    remember(text);
+    toast(`Committed to ${cloudRef.branch}`);
+  } catch (err) {
+    if (err.status === 409) {
+      cloudRef.conflict = true;
+      $('commitConflict').hidden = false;
+      updateSyncPill('saved');
+      toast('Conflict: file changed on GitHub since you opened it.', true);
+    } else if (err.status === 403 && CLOUD_CONFIG.githubAppSlug.trim()) {
+      $('commitGrantLink').href = `https://github.com/apps/${encodeURIComponent(CLOUD_CONFIG.githubAppSlug.trim())}/installations/new`;
+      $('commitPermBox').hidden = false;
+      updateSyncPill('saved');
+      toast('Write access needed — install Tickr CSV on this repo.', true);
+    } else {
+      updateSyncPill('saved');
+      toast(err.message, true);
+    }
+    $('commitSubmitBtn').disabled = false;
+  }
+}
+
+async function pullLatestGitHub() {
+  if (cloudRef?.type !== 'github') return;
+  if (cloudRef.dirtyCount > 0 && !confirm('Reloading from GitHub will discard your uncommitted edits. Continue?')) return;
+  try {
+    $('commitDlg').close();
+    await openGitHubFile(cloudRef.owner, cloudRef.repo, cloudRef.branch, cloudRef.path);
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+$('ghOpenBtn').onclick = openGitHubDialog;
+$('menuGhBtn').onclick = () => { openDownload(false); openGitHubDialog(); };
+$('ghDlgClose').onclick = () => $('ghDlg').close();
+$('ghOAuthBtn').onclick = async () => {
+  const cid = await resolveGhOAuthConfig();
+  if (!cid) return toast('GitHub OAuth is not configured on this host.', true);
+  const slug = CLOUD_CONFIG.githubAppSlug.trim();
+  if (slug) {
+    try { sessionStorage.removeItem('tickr:gh_oauth_state'); } catch {}
+    location.href = `https://github.com/apps/${encodeURIComponent(slug)}/installations/new`;
+    return;
+  }
+  const state = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
+  try { sessionStorage.setItem('tickr:gh_oauth_state', state); } catch {}
+  const redirectUri = location.origin + location.pathname;
+  const url = `https://github.com/login/oauth/authorize?client_id=${encodeURIComponent(cid)}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${encodeURIComponent(state)}`;
+  location.href = url;
+};
+$('ghPatForm').onsubmit = async e => {
+  e.preventDefault();
+  const tok = $('ghPatInput').value.trim();
+  if (!tok) return toast('Paste a GitHub token first.', true);
+  $('ghPatSubmit').disabled = true;
+  setGhToken(tok);
+  try {
+    ghUser = await ghFetch('/user');
+    $('ghPatInput').value = '';
+    if (ghPendingRecent) {
+      const p = ghPendingRecent; ghPendingRecent = null;
+      await openGitHubFile(p.owner, p.repo, p.branch, p.path);
+    } else {
+      await showGhBrowse();
+    }
+  } catch (err) {
+    setGhToken('');
+    toast(err.message, true);
+  } finally {
+    $('ghPatSubmit').disabled = false;
   }
 };
-document.querySelectorAll('[data-soon]').forEach(btn => {
-  btn.onclick = () => {
-    const info = SOON_COPY[btn.dataset.soon];
-    $('soonTitle').textContent = info.title;
-    $('soonDesc').textContent = info.desc;
-    $('soonBullets').innerHTML = info.bullets.map(b => `<li>${b}</li>`).join('');
-    $('soonDlg').showModal();
-  };
+$('ghSignOutBtn').onclick = () => {
+  setGhToken('');
+  showGhAuthView();
+  toast('Disconnected from GitHub');
+};
+$('ghRepoSearch').addEventListener('input', paintGhRepos);
+$('ghFileSearch').addEventListener('input', paintGhFiles);
+$('ghBackRepos').onclick = () => { $('ghFileStep').hidden = true; $('ghRepoStep').hidden = false; };
+$('ghBranchSel').addEventListener('change', () => loadGhBranchFiles($('ghBranchSel').value));
+$('ghRepoList').addEventListener('click', e => {
+  const b = e.target.closest('[data-gh-repo]');
+  if (b) selectGhRepo(b.dataset.ghRepo, b.dataset.ghBranch);
 });
-$('soonClose').onclick = () => $('soonDlg').close();
+$('ghFileList').addEventListener('click', e => {
+  const b = e.target.closest('[data-gh-file]');
+  if (!b || !ghSelectedRepo) return;
+  openGitHubFile(ghSelectedRepo.owner, ghSelectedRepo.repo, ghSelectedRepo.branch, b.dataset.ghFile)
+    .catch(err => toast(err.message, true));
+});
+
+$('commitForm').onsubmit = commitGitHubFile;
+$('commitClose').onclick = () => $('commitDlg').close();
+$('commitCancel').onclick = () => $('commitDlg').close();
+$('commitPullBtn').onclick = pullLatestGitHub;
+$('commitReloadLatest').onclick = pullLatestGitHub;
+$('commitDownloadBackup').onclick = () => download('tickr');
+
+// Handle GitHub OAuth redirect callback (?code=...&state=...)
+async function handleGitHubOAuthCallback() {
+  const params = new URLSearchParams(location.search);
+  const code = params.get('code');
+  const state = params.get('state');
+  if (!code) return;
+
+  const cleanUrl = location.origin + location.pathname + location.hash;
+  history.replaceState({}, document.title, cleanUrl);
+
+  let expected = '';
+  try {
+    expected = sessionStorage.getItem('tickr:gh_oauth_state') || '';
+    sessionStorage.removeItem('tickr:gh_oauth_state');
+  } catch {}
+  if (expected && state && state !== expected) {
+    return toast('GitHub sign-in state mismatch. Please try again.', true);
+  }
+
+  toast('Finishing GitHub sign-in…');
+  try {
+    const res = await fetch(CLOUD_CONFIG.githubTokenEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, redirect_uri: location.origin + location.pathname })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.access_token) throw new Error(data.error || 'GitHub sign-in failed.');
+    setGhToken(data.access_token);
+    toast('Connected to GitHub');
+    await openGitHubDialog();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+// ---------- Google Drive integration (100% browser-side, drive.file scope) ----------
+let driveToken = '';
+let driveTokenExp = 0;
+let driveTokenClient = null;
+let drivePickerReady = false;
+let driveSaveTimer = null;
+let driveForceAccountSelect = false;
+
+function isDriveConfigured() {
+  return Boolean(CLOUD_CONFIG.googleClientId.trim() && CLOUD_CONFIG.googleApiKey.trim());
+}
+
+function disconnectGoogleDrive() {
+  clearTimeout(driveSaveTimer); driveSaveTimer = null;
+  if (driveToken && window.google?.accounts?.oauth2) {
+    try { google.accounts.oauth2.revoke(driveToken); } catch {}
+  }
+  driveToken = '';
+  driveTokenExp = 0;
+  driveForceAccountSelect = true;
+  if (cloudRef?.type === 'drive') {
+    cloudRef.state = 'error';
+    updateSyncPill('error');
+  }
+  paintCloudDots();
+  if ($('driveDlg').open) $('driveDlg').close();
+  if ($('driveStatusDlg').open) $('driveStatusDlg').close();
+  toast('Disconnected from Google Drive');
+}
+
+async function ensureDriveToken(interactive = true, forceSelect = false) {
+  if (!forceSelect && driveToken && Date.now() < driveTokenExp - 60000) return driveToken;
+  if (!isDriveConfigured()) await resolveCloudConfig();
+  if (!isDriveConfigured()) throw new Error('Google Drive is not configured.');
+  await loadScript('https://accounts.google.com/gsi/client');
+  return new Promise((resolve, reject) => {
+    driveTokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: CLOUD_CONFIG.googleClientId.trim(),
+      scope: 'https://www.googleapis.com/auth/drive.file',
+      callback: resp => {
+        if (resp.error) return reject(new Error(resp.error_description || resp.error));
+        driveToken = resp.access_token;
+        driveTokenExp = Date.now() + ((resp.expires_in || 3600) * 1000);
+        driveForceAccountSelect = false;
+        paintCloudDots();
+        resolve(driveToken);
+      },
+      error_callback: err => reject(new Error(err?.message || 'Google sign-in was closed.'))
+    });
+    const promptMode = !interactive ? 'none' : ((forceSelect || driveForceAccountSelect) ? 'select_account' : '');
+    driveTokenClient.requestAccessToken({ prompt: promptMode });
+  });
+}
+
+async function ensureDrivePicker() {
+  if (drivePickerReady) return;
+  await loadScript('https://apis.google.com/js/api.js');
+  await new Promise((res, rej) => gapi.load('picker', { callback: res, onerror: rej }));
+  drivePickerReady = true;
+}
+
+async function openGoogleDriveEntry() {
+  if (!$('app').hidden && !confirmLeaveCloud()) return;
+  if (!isDriveConfigured()) await resolveCloudConfig();
+  if (!isDriveConfigured()) {
+    $('driveSetupDlg').showModal();
+    return;
+  }
+  if (driveToken && Date.now() < driveTokenExp - 60000) {
+    $('driveDlg').showModal();
+    return;
+  }
+  await openGoogleDrivePicker(false);
+}
+
+async function openGoogleDrivePicker(forceSelect = false) {
+  if (!$('app').hidden && !confirmLeaveCloud()) return;
+  if (!isDriveConfigured()) await resolveCloudConfig();
+  if (!isDriveConfigured()) {
+    $('driveSetupDlg').showModal();
+    return;
+  }
+  if ($('driveDlg').open) $('driveDlg').close();
+  try {
+    const token = await ensureDriveToken(true, forceSelect);
+    await ensureDrivePicker();
+    const view = new google.picker.DocsView(google.picker.ViewId.DOCS)
+      .setMimeTypes('text/csv,text/plain,application/vnd.ms-excel,application/csv')
+      .setQuery('.csv')
+      .setMode(google.picker.DocsViewMode.LIST);
+    const pickerW = Math.min(920, Math.max(320, innerWidth - 32));
+    const pickerH = Math.min(620, Math.max(360, innerHeight - 48));
+    const unlockScroll = () => { document.body.style.overflow = ''; };
+    const builder = new google.picker.PickerBuilder()
+      .setTitle('Select a CSV file from Google Drive')
+      .setOrigin(location.protocol + '//' + location.host)
+      .setSize(pickerW, pickerH)
+      .addView(view)
+      .setOAuthToken(token)
+      .setDeveloperKey(CLOUD_CONFIG.googleApiKey.trim())
+      .setCallback(async data => {
+        if (data.action === google.picker.Action.CANCEL || data.action === google.picker.Action.PICKED) {
+          unlockScroll();
+        }
+        if (data.action !== google.picker.Action.PICKED) return;
+        const doc = data.docs[0];
+        if (!doc || !isCsv(doc.name)) return;
+        try {
+          await openDriveFileById(doc.id, doc.name);
+        } catch (err) {
+          toast(err.message, true);
+        }
+      });
+    if (CLOUD_CONFIG.googleAppId.trim()) builder.setAppId(CLOUD_CONFIG.googleAppId.trim());
+    document.body.style.overflow = 'hidden';
+    builder.build().setVisible(true);
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+async function driveFetch(url, opts = {}) {
+  const token = await ensureDriveToken(true);
+  const res = await fetch(url, {
+    ...opts,
+    headers: { 'Authorization': 'Bearer ' + token, ...(opts.headers || {}) }
+  });
+  if (res.status === 401) {
+    driveToken = ''; driveTokenExp = 0; paintCloudDots();
+    throw new Error('Google Drive session expired. Click the Drive pill to reconnect.');
+  }
+  if (!res.ok) {
+    let msg = `Google Drive error (${res.status})`;
+    try { const j = await res.json(); if (j?.error?.message) msg = j.error.message; } catch {}
+    throw new Error(msg);
+  }
+  return res;
+}
+
+async function openDriveFileById(fileId, fallbackName = 'file.csv') {
+  if (!isDriveConfigured()) await resolveCloudConfig();
+  if (!isDriveConfigured()) {
+    $('driveSetupDlg').showModal();
+    return;
+  }
+  toast('Opening from Google Drive…');
+  const [metaRes, bodyRes] = await Promise.all([
+    driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=id,name,headRevisionId,modifiedTime`),
+    driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`)
+  ]);
+  const meta = await metaRes.json();
+  const text = await bodyRes.text();
+  clearTimeout(driveSaveTimer); driveSaveTimer = null;
+  handle = null;
+  pendingSampleMeta = null;
+  cloudRef = {
+    type: 'drive',
+    fileId: meta.id || fileId,
+    name: meta.name || fallbackName,
+    headRevisionId: meta.headRevisionId || '',
+    lastSavedAt: Date.now(),
+    conflict: false,
+    state: 'saved'
+  };
+  load(text, cloudRef.name, 'drive');
+  toast(`Opened ${cloudRef.name} from Drive`);
+}
+
+function scheduleDriveSave() {
+  if (cloudRef?.type !== 'drive') return;
+  if (cloudRef.conflict) {
+    updateSyncPill('saved');
+    return;
+  }
+  clearTimeout(driveSaveTimer);
+  driveSaveTimer = setTimeout(() => flushDriveSave(false), 1200);
+  updateSyncPill('saving');
+}
+
+async function flushDriveSave(silent = false, force = false) {
+  clearTimeout(driveSaveTimer); driveSaveTimer = null;
+  if (cloudRef?.type !== 'drive') return;
+  const text = serialize();
+  updateSyncPill('saving');
+
+  saving = saving.then(async () => {
+    try {
+      // Check headRevisionId before writing so external Drive edits are never clobbered silently
+      if (!force && cloudRef.headRevisionId) {
+        const checkRes = await driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(cloudRef.fileId)}?fields=headRevisionId`);
+        const check = await checkRes.json();
+        if (check.headRevisionId && check.headRevisionId !== cloudRef.headRevisionId) {
+          cloudRef.conflict = true;
+          cloudRef.state = 'conflict';
+          updateSyncPill('saved');
+          toast('Drive conflict: file changed elsewhere. Click the sync badge to resolve.', true);
+          return;
+        }
+      }
+
+      const patchRes = await driveFetch(
+        `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(cloudRef.fileId)}?uploadType=media&fields=id,headRevisionId,modifiedTime`,
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'text/csv; charset=utf-8' },
+          body: text
+        }
+      );
+      const updated = await patchRes.json();
+      cloudRef.headRevisionId = updated.headRevisionId || cloudRef.headRevisionId;
+      cloudRef.lastSavedAt = Date.now();
+      cloudRef.conflict = false;
+      cloudRef.state = 'saved';
+      updateSyncPill('saved');
+      if (!silent) toast('Saved to Drive');
+    } catch (err) {
+      cloudRef.state = 'error';
+      updateSyncPill('error');
+      if (!silent) toast('Drive save failed: ' + err.message, true);
+    }
+  });
+  return saving;
+}
+
+function openDriveStatusDialog() {
+  if (cloudRef?.type !== 'drive') return;
+  $('driveConflict').hidden = !cloudRef.conflict;
+  $('driveInfoName').textContent = cloudRef.name;
+  $('driveInfoState').textContent = cloudRef.conflict
+    ? 'Conflict detected (auto-save paused)'
+    : cloudRef.state === 'error'
+      ? 'Sync error — click Save now to retry'
+      : driveSaveTimer ? 'Saving…' : 'Synced to Google Drive';
+  $('driveInfoTime').textContent = cloudRef.lastSavedAt
+    ? new Date(cloudRef.lastSavedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    : '—';
+  $('driveStatusDlg').showModal();
+}
+
+$('driveOpenBtn').onclick = openGoogleDriveEntry;
+$('menuDriveBtn').onclick = () => { openDownload(false); openGoogleDriveEntry(); };
+$('driveDlgClose').onclick = () => $('driveDlg').close();
+$('driveDlgDisconnectBtn').onclick = disconnectGoogleDrive;
+$('drivePickBtn').onclick = () => openGoogleDrivePicker(false);
+$('driveSwitchBtn').onclick = () => openGoogleDrivePicker(true);
+$('driveSetupClose').onclick = () => $('driveSetupDlg').close();
+$('driveSetupOk').onclick = () => $('driveSetupDlg').close();
+$('driveStatusClose').onclick = () => $('driveStatusDlg').close();
+$('driveSaveNowBtn').onclick = async () => {
+  $('driveStatusDlg').close();
+  await flushDriveSave(false, false);
+};
+$('driveForceSave').onclick = async () => {
+  $('driveStatusDlg').close();
+  await flushDriveSave(false, true);
+};
+$('driveReloadBtn').onclick = $('driveReloadLatest').onclick = async () => {
+  if (cloudRef?.type !== 'drive') return;
+  $('driveStatusDlg').close();
+  try { await openDriveFileById(cloudRef.fileId, cloudRef.name); } catch (e) { toast(e.message, true); }
+};
+$('driveDownloadBackup').onclick = () => download('tickr');
+$('driveDisconnectBtn').onclick = disconnectGoogleDrive;
+
+// Header sync pill click router
+$('syncPill').onclick = () => {
+  if (fileSource === 'github' && cloudRef?.type === 'github') openCommitDialog();
+  else if (fileSource === 'drive' && cloudRef?.type === 'drive') openDriveStatusDialog();
+};
+
+// Flush pending Drive saves on tab hide, and warn before closing with uncommitted GitHub edits
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && cloudRef?.type === 'drive' && driveSaveTimer) {
+    flushDriveSave(true);
+  }
+});
+addEventListener('beforeunload', e => {
+  if ((cloudRef?.type === 'github' && cloudRef.dirtyCount > 0) || (cloudRef?.type === 'drive' && driveSaveTimer)) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
 
 // ---------- sample CSV loaders ----------
 document.querySelectorAll('[data-sample]').forEach(btn => {
@@ -2489,7 +3571,7 @@ document.addEventListener('keydown', e => {
   if ($('app').hidden) return;
   const tag = document.activeElement?.tagName;
   const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-  const modalOpen = addDlg.open || $('inspectDlg').open || $('soonDlg').open || $('keysDlg').open || $('noteModal').open;
+  const modalOpen = addDlg.open || $('inspectDlg').open || $('ghDlg').open || $('commitDlg').open || $('driveDlg').open || $('driveSetupDlg').open || $('driveStatusDlg').open || $('keysDlg').open || $('noteModal').open;
   if (modalOpen) return;
 
   if (e.key === 'Escape') {
@@ -2688,7 +3770,7 @@ addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over
 addEventListener('dragleave', e => { if (!e.relatedTarget) drop.classList.remove('over'); });
 addEventListener('drop', async e => {
   e.preventDefault(); drop.classList.remove('over');
-  if (addDlg.open || $('inspectDlg').open || $('noteModal').open) return;
+  if (addDlg.open || $('inspectDlg').open || $('noteModal').open || $('ghDlg').open || $('commitDlg').open) return;
   const item = e.dataTransfer.items && e.dataTransfer.items[0];
   try {
     if (item && item.getAsFileSystemHandle) {
@@ -2696,7 +3778,7 @@ addEventListener('drop', async e => {
       if (h && h.kind === 'file') return await useHandle(h);
     }
     const f = e.dataTransfer.files[0];
-    if (f && isCsv(f.name)) { handle = null; pendingSampleMeta = null; load(await f.text(), f.name, 'local'); }
+    if (f && isCsv(f.name) && confirmLeaveCloud()) { cloudRef = null; handle = null; pendingSampleMeta = null; load(await f.text(), f.name, 'local'); }
   } catch (err) { toast(err.message, true); }
 });
 
@@ -3020,7 +4102,10 @@ heroRender(-1);
 heroStartAuto();
 
 $('saveNote').hidden = hasFS;
+paintCloudDots();
 paintRecent().catch(() => {});
+resolveCloudConfig().catch(() => {});
+handleGitHubOAuthCallback().catch(() => {});
 </script>
 </body>
 </html>
