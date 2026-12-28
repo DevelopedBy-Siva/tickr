@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tickr – Turn any CSV into a checklist</title>
-<meta name="description" content="Tickr turns any CSV file into a clean checklist. Pick the columns you want, tick items off, and your progress is saved back to the file. Free, private, runs in your browser.">
-<meta name="keywords" content="csv todo, csv checklist, csv to todo list, csv viewer, progress tracker, leetcode tracker, local todo app">
+<meta name="description" content="Tickr turns any CSV file into a clean checklist or review workspace. Pick your columns, tick or grade items, add Markdown notes, and save straight back to your file. Free, private, runs in your browser.">
+<meta name="keywords" content="csv todo, csv checklist, csv to todo list, csv viewer, progress tracker, leetcode tracker, qa checklist, local todo app">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://gettickr.vercel.app/">
 <meta name="author" content="Tickr">
@@ -16,11 +16,11 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gettickr.vercel.app/">
 <meta property="og:title" content="Tickr – Turn any CSV into a checklist">
-<meta property="og:description" content="Open a CSV, choose your columns, tick items off. Progress saves straight back to your file. 100% private.">
+<meta property="og:description" content="Open a CSV, choose your columns and tracking style, work through rows with notes. Progress saves straight back to your file. 100% private.">
 <meta property="og:site_name" content="Tickr">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Tickr – Turn any CSV into a checklist">
-<meta name="twitter:description" content="Open a CSV, choose your columns, tick items off. Progress saves straight back to your file.">
+<meta name="twitter:description" content="Open a CSV, choose your columns and tracking style, work through rows with notes. Progress saves straight back to your file.">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3df5'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
@@ -30,10 +30,10 @@
   "@type": "WebApplication",
   "name": "Tickr",
   "url": "https://gettickr.vercel.app/",
-  "description": "Turn any CSV file into a checklist and save progress back to the file.",
+  "description": "Turn any CSV file into a checklist or review workspace and save progress back to the file.",
   "applicationCategory": "ProductivityApplication",
   "operatingSystem": "Any",
-  "browserRequirements": "Requires JavaScript. Chrome or Edge recommended for saving to local files.",
+  "browserRequirements": "Requires JavaScript. Chrome or Edge recommended for saving directly to local files.",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
 }
 </script>
@@ -57,14 +57,18 @@
   :root {
     --bg:#f8f9fa; --surface:#ffffff; --surface-2:#f1f3f4; --text:#202124; --muted:#5f6368;
     --line:#dadce0; --accent:#5b3df5; --accent-text:#ffffff; --accent-soft:#eeebfe; --accent-ink:#5b3df5; --star:#f9ab00;
-    --ok:#188038; --err:#d93025; --shadow:0 1px 2px rgba(60,64,67,.15), 0 1px 3px 1px rgba(60,64,67,.1);
+    --ok:#188038; --ok-soft:#e6f4ea; --err:#d93025; --err-soft:#fce8e6; --warn:#b06000; --warn-soft:#fef7e0;
+    --shadow:0 1px 2px rgba(60,64,67,.15), 0 1px 3px 1px rgba(60,64,67,.1);
+    --shadow-lg:0 8px 28px rgba(60,64,67,.18), 0 2px 6px rgba(60,64,67,.1);
     --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235f6368' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
     --radius:12px;
   }
   :root[data-theme="dark"] {
     --bg:#202124; --surface:#292a2d; --surface-2:#35363a; --text:#e8eaed; --muted:#9aa0a6;
     --line:#3c4043; --accent:#5b3df5; --accent-text:#ffffff; --accent-soft:#38334f; --accent-ink:#b3a4ff; --star:#fdd663;
-    --ok:#81c995; --err:#f28b82; --shadow:0 1px 2px rgba(0,0,0,.5), 0 1px 3px 1px rgba(0,0,0,.3);
+    --ok:#81c995; --ok-soft:#1e3a28; --err:#f28b82; --err-soft:#442322; --warn:#fdd663; --warn-soft:#3f3318;
+    --shadow:0 1px 2px rgba(0,0,0,.5), 0 1px 3px 1px rgba(0,0,0,.3);
+    --shadow-lg:0 10px 32px rgba(0,0,0,.6), 0 2px 8px rgba(0,0,0,.4);
     --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%239aa0a6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   }
   * { box-sizing:border-box; }
@@ -79,321 +83,693 @@
   :focus-visible { outline:2px solid var(--accent-ink); outline-offset:2px; }
 
   /* header */
-  header { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); }
-  .head { max-width:920px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; gap:12px; }
-  .logo { display:flex; align-items:center; gap:10px; font-weight:600; font-size:18px; letter-spacing:-.2px; }
-  .logo svg { width:28px; height:28px; }
+  header { position:sticky; top:0; z-index:10; background:var(--bg); border-bottom:1px solid var(--line); }
+  .head { max-width:940px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; gap:10px; }
+  .logo-btn {
+    display:inline-flex; align-items:center; gap:10px; height:auto; padding:2px 6px 2px 2px;
+    border:0; border-radius:10px; background:transparent; color:var(--text);
+    font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif; font-weight:700; font-size:18px; letter-spacing:-.2px;
+  }
+  .logo-btn:hover { background:var(--surface-2); }
+  .logo-btn svg { width:28px; height:28px; flex:none; }
   .spacer { flex:1; }
   .gh {
-    display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 14px; border:1px solid var(--line);
+    display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 12px; border:1px solid var(--line);
     border-radius:999px; color:var(--text); background:var(--surface); text-decoration:none; font-size:14px; font-weight:500;
     transition:background .15s, border-color .15s;
   }
   .gh:hover { background:var(--surface-2); border-color:var(--accent-ink); }
   .gh svg { width:18px; height:18px; fill:currentColor; stroke:none; }
+  #topLine { position:absolute; left:0; bottom:-1px; height:3px; background:var(--accent-ink); transition:width .25s ease; }
+  #topLine.complete { background:var(--ok); }
 
-  main { max-width:920px; margin:0 auto; padding:28px 20px 80px; }
-  h1 { font-size:28px; font-weight:600; letter-spacing:-.5px; margin:0 0 6px; }
+  main { max-width:940px; margin:0 auto; padding:28px 20px 88px; }
+  h1, .status, .logo-btn { font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif; }
+  h1 { font-size:28px; font-weight:700; letter-spacing:-.5px; margin:0 0 6px; }
   .sub { color:var(--muted); margin:0 0 24px; font-size:16px; }
 
   /* buttons & inputs */
   button, select, input[type=search] {
     font:inherit; color:var(--text); background:var(--surface);
     border:1px solid var(--line); border-radius:999px; height:40px; padding:0 16px;
-    transition:background .15s, border-color .15s, box-shadow .15s;
+    transition:background .15s, border-color .15s, box-shadow .15s, color .15s;
   }
   button { cursor:pointer; font-weight:500; }
   button:hover { background:var(--surface-2); }
-  button.primary { background:var(--accent); color:var(--accent-text); border-color:var(--accent-ink); }
+  button.primary { background:var(--accent); color:var(--accent-text); border-color:var(--accent); }
   button.primary:hover { filter:brightness(1.08); box-shadow:var(--shadow); }
-  button.icon { width:40px; padding:0; display:grid; place-items:center; border-color:transparent; background:transparent; }
+  button.text { border-color:transparent; background:transparent; color:var(--accent-ink); padding:0 12px; }
+  button.text:hover { background:var(--accent-soft); }
+  button.icon { width:38px; height:38px; padding:0; display:grid; place-items:center; border-color:transparent; background:transparent; font-size:20px; line-height:1; }
   button.icon:hover { background:var(--surface-2); }
-  button.icon svg { width:22px; height:22px; stroke:var(--muted); }
+  button.icon svg { width:20px; height:20px; stroke:var(--muted); }
   select {
-    appearance:none; -webkit-appearance:none; cursor:pointer; padding-right:40px; max-width:200px;
+    appearance:none; -webkit-appearance:none; cursor:pointer; padding-right:40px; max-width:220px;
     background-image:var(--chev); background-repeat:no-repeat; background-position:right 12px center; background-size:20px;
   }
   select:hover { background-color:var(--surface-2); }
   input[type=search] { width:100%; padding-left:42px; background:var(--surface-2); border-color:transparent; }
   input[type=search]:focus { background:var(--surface); border-color:var(--accent-ink); outline:none; box-shadow:var(--shadow); }
-  .search { position:relative; flex:1 1 220px; min-width:180px; }
+  .search { position:relative; flex:1 1 200px; min-width:160px; }
   .search svg { position:absolute; left:13px; top:9px; width:22px; height:22px; stroke:var(--muted); pointer-events:none; }
 
-  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
-
   /* home */
-  main:has(#actions[hidden]) { padding-top:clamp(40px,9vh,88px); } /* breathing room under the header on the home page */
+  main:has(#actions[hidden]):has(#setup[hidden]) { padding-top:clamp(36px,7vh,76px); }
+  main:has(#actions:not([hidden])) > h1, main:has(#actions:not([hidden])) > .sub,
+  main:has(#setup:not([hidden])) > h1, main:has(#setup:not([hidden])) > .sub { display:none; }
   main > h1, main > .sub { text-align:center; }
-  main > h1 { font-size:clamp(28px,5vw,40px); line-height:1.15; margin-bottom:10px; }
-  .home { display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; padding:4px 0 24px; border:2px dashed transparent; border-radius:20px; }
+  main > h1 { font-size:clamp(28px,5vw,42px); line-height:1.15; margin-bottom:10px; }
+  .home {
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    gap:10px; padding:8px 16px 24px; border:2px dashed transparent; border-radius:20px;
+    transition:border-color .15s, background .15s;
+  }
   .home.over { border-color:var(--accent-ink); background:var(--accent-soft); }
-  .demo { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:16px; margin-bottom:16px; text-align:left; color:var(--muted); }
-  .demo-card { margin:0; padding:14px 18px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); font-size:14px; line-height:1.8; }
-  pre.demo-card { font:13px/1.8 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
-  .demo div.demo-card { color:var(--text); }
+  /* interactive round-trip hero demo */
+  .hero-stage { width:100%; max-width:800px; margin:0 auto 20px; text-align:left; }
+  .hero-bar { display:flex; align-items:center; justify-content:center; margin-bottom:12px; }
+  .hero-nav { position:relative; display:inline-flex; align-items:center; justify-content:center; }
+  .hero-tabs { display:inline-flex; gap:4px; padding:3px; background:var(--surface-2); border-radius:999px; }
+  .hero-tabs button {
+    height:28px; padding:0 12px; border:0; border-radius:999px; background:transparent;
+    color:var(--muted); font-size:12.5px; font-weight:500;
+  }
+  .hero-tabs button:hover { color:var(--text); background:transparent; }
+  .hero-tabs button[aria-pressed="true"] { background:var(--surface); color:var(--accent-ink); font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+  .hero-play {
+    position:absolute; left:calc(100% + 8px); top:50%; transform:translateY(-50%);
+    width:30px; height:30px; padding:0; display:grid; place-items:center;
+    border:1px solid var(--line); border-radius:50%; background:var(--surface); color:var(--accent-ink);
+    box-shadow:var(--shadow);
+  }
+  .hero-play:hover { background:var(--accent-soft); border-color:var(--accent-ink); }
+  .hero-play svg { width:13px; height:13px; fill:currentColor; margin-left:1.5px; }
+  @media (max-width:420px) {
+    .hero-nav { gap:8px; }
+    .hero-play { position:static; transform:none; }
+  }
+
+  .hero-grid { display:grid; grid-template-columns:minmax(0,1.02fr) 64px minmax(0,1.12fr); align-items:stretch; }
+  .hero-card {
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); overflow:hidden; display:flex; flex-direction:column; min-width:0;
+  }
+  .hero-head {
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:9px 13px; border-bottom:1px solid var(--line); background:var(--bg);
+    font-size:12px; color:var(--muted);
+  }
+  .hero-fname {
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-weight:600; color:var(--text);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .hero-saved {
+    flex:none; display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:600;
+    color:var(--ok); padding:2px 8px; border-radius:999px; background:var(--ok-soft);
+    opacity:.75; transition:transform .2s, opacity .2s;
+  }
+  .hero-saved::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--ok); }
+  .hero-saved.pulse { opacity:1; transform:scale(1.06); }
+  .hero-prog { font-size:11.5px; font-weight:600; color:var(--accent-ink); white-space:nowrap; }
+  .hero-track { height:3px; background:var(--surface-2); overflow:hidden; display:flex; }
+  .hero-track > span { height:100%; transition:width .3s ease; }
+  .hero-track .hf-main { background:var(--accent-ink); }
+  .hero-track .hf-ok { background:var(--ok); }
+  .hero-track .hf-err { background:var(--err); }
+  .hero-track .hf-warn { background:var(--star); }
+
+  /* CSV side */
+  .hero-csv {
+    padding:10px 12px; font:12.5px/1.95 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    overflow-x:auto; flex:1; display:flex; flex-direction:column; justify-content:center;
+  }
+  .csv-ln {
+    display:flex; align-items:baseline; white-space:nowrap; padding:1px 6px; margin:0 -6px;
+    border-radius:6px; transition:background .25s;
+  }
+  .csv-ln.hdr { color:var(--muted); font-size:11.5px; border-bottom:1px dashed var(--line); padding-bottom:4px; margin-bottom:4px; }
+  .csv-ln.lit { background:var(--accent-soft); }
+  .csv-base { color:var(--muted); overflow:hidden; text-overflow:ellipsis; }
+  .csv-ln:not(.hdr) .csv-base { color:var(--text); }
+  .csv-tcol { color:var(--accent-ink); font-weight:600; }
+  .csv-val {
+    display:inline-block; padding:0 5px; margin-left:1px; border-radius:4px;
+    color:var(--accent-ink); font-weight:600; transition:background .25s, color .25s;
+  }
+  .csv-val.v-pass, .csv-val.v-final { color:var(--ok); }
+  .csv-val.v-fail { color:var(--err); }
+  .csv-val.v-flag { color:var(--warn); }
+  .csv-val.flash { animation:cell-flash .65s ease; }
+  @keyframes cell-flash {
+    0% { background:var(--accent); color:var(--accent-text); transform:scale(1.08); }
+    100% { background:transparent; transform:scale(1); }
+  }
+
+  /* bidirectional sync bridge */
+  .hero-bridge {
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+    position:relative; color:var(--muted); user-select:none;
+  }
+  .bridge-line {
+    position:relative; width:44px; height:2px; background:var(--line); border-radius:2px; overflow:visible;
+  }
+  .bridge-dot {
+    position:absolute; top:50%; left:0; width:7px; height:7px; margin-top:-3.5px; border-radius:50%;
+    background:var(--accent-ink); opacity:0;
+  }
+  .hero-bridge.to-ui .bridge-dot { animation:glide-right .55s ease forwards; }
+  .hero-bridge.to-csv .bridge-dot { background:var(--ok); animation:glide-left .55s ease forwards; }
+  .bridge-arrow { font-size:15px; line-height:1; color:var(--muted); transition:color .2s, transform .2s; }
+  .hero-bridge.to-ui .bridge-arrow { color:var(--accent-ink); transform:translateX(3px); }
+  .hero-bridge.to-csv .bridge-arrow { color:var(--ok); transform:translateX(-3px); }
+  .bridge-lbl { font-size:10.5px; font-weight:600; letter-spacing:.02em; color:var(--muted); min-height:14px; }
+  .hero-bridge.to-ui .bridge-lbl { color:var(--accent-ink); }
+  .hero-bridge.to-csv .bridge-lbl { color:var(--ok); }
+  @keyframes glide-right {
+    0% { left:0; opacity:0; } 20% { opacity:1; } 85% { opacity:1; } 100% { left:37px; opacity:0; }
+  }
+  @keyframes glide-left {
+    0% { left:37px; opacity:0; } 20% { opacity:1; } 85% { opacity:1; } 100% { left:0; opacity:0; }
+  }
+
+  /* Tickr interactive preview side */
+  .hero-rows { display:flex; flex-direction:column; flex:1; justify-content:center; }
+  .hero-row {
+    display:flex; align-items:center; gap:9px; padding:8px 12px; border-bottom:1px solid var(--line);
+    transition:background .18s; cursor:pointer;
+  }
+  .hero-row:last-child { border-bottom:0; }
+  .hero-row:hover { background:var(--surface-2); }
+  .hero-row.lit { background:var(--accent-soft); }
+  .hero-row .hr-title { flex:1; min-width:0; font-size:13.5px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .hero-row.done .hr-title { text-decoration:line-through; color:var(--muted); }
+  .hero-row .hr-badge {
+    flex:none; font-size:11px; font-weight:500; padding:2px 8px; border-radius:999px;
+    background:var(--surface-2); color:var(--muted);
+  }
+  .hero-row .tick { width:28px; height:28px; }
+  .hero-row .tick svg { width:19px; height:19px; }
+  .hero-row .rev-btn { width:26px; height:25px; }
+  .hero-row .stage-btn { min-width:82px; max-width:104px; height:25px; padding:0 8px; font-size:11.5px; }
+
+  @media (max-width:700px) {
+    .hero-grid { grid-template-columns:1fr; }
+    .hero-bridge { flex-direction:row; padding:8px 0; gap:10px; }
+    .bridge-line { width:28px; }
+    .hero-row .hr-badge { display:none; }
+  }
+
+  .home-cta { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; }
+  #browseBtn { height:44px; padding:0 24px; font-size:15px; font-weight:600; }
   .hint { margin:0; font-size:13px; color:var(--muted); }
-  .recent { width:100%; max-width:520px; margin-top:20px; padding:6px 8px; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); }
-  .recent h2 { margin:0; padding:8px 10px 4px; font-size:13px; font-weight:500; color:var(--muted); }
+
+  /* future storage sources */
+  .sources { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .src-btn {
+    display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 12px 0 14px;
+    font-size:13px; font-weight:500; color:var(--muted); background:var(--surface); border:1px solid var(--line); border-radius:999px;
+  }
+  .src-btn:hover { color:var(--text); border-color:var(--accent-ink); background:var(--surface-2); }
+  .src-btn svg { width:16px; height:16px; flex:none; }
+  .soon-tag {
+    font-size:11px; font-weight:600; letter-spacing:.02em; padding:2px 7px; border-radius:999px;
+    background:var(--surface-2); color:var(--muted);
+  }
+
+  /* sample csv strip */
+  .samples {
+    display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px;
+    margin-top:12px; font-size:13px; color:var(--muted);
+  }
+  .sample-chip {
+    display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px;
+    font-size:13px; font-weight:500; color:var(--text); background:transparent; border:1px solid var(--line); border-radius:999px;
+  }
+  .sample-chip:hover { border-color:var(--accent-ink); color:var(--accent-ink); background:var(--accent-soft); }
+  .sample-chip span { font-size:11px; color:var(--muted); font-weight:400; }
+  .sample-chip:hover span { color:var(--accent-ink); opacity:.85; }
+
+  /* recent */
+  .recent { width:100%; max-width:540px; margin-top:22px; padding:6px 8px; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+  .recent h2 { margin:0; padding:8px 10px 4px; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
   .recent-row { display:flex; align-items:center; gap:4px; border-top:1px solid var(--line); }
   .recent-row:first-child { border-top:0; }
   .recent-open { flex:1; min-width:0; display:flex; justify-content:space-between; align-items:center; gap:12px; height:48px; padding:0 10px; border:0; border-radius:8px; background:transparent; text-align:left; }
-  .recent-open span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .recent-open:hover { background:transparent; }
-  .recent-open:hover span:first-child, .recent-open:focus-visible span:first-child { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
-  .recent-open span:last-child { flex:none; font-size:13px; font-weight:400; color:var(--muted); }
-  .recent-remove { flex:none; width:36px; height:36px; padding:0; border:0; background:transparent; color:var(--muted); font-size:18px; }
+  .recent-name { display:flex; align-items:center; gap:8px; min-width:0; }
+  .recent-name > span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500; }
+  .recent-open:hover { background:var(--surface-2); }
+  .recent-meta { flex:none; font-size:13px; font-weight:400; color:var(--muted); }
+  .src-pill {
+    flex:none; font-size:11px; font-weight:500; padding:1px 7px; border-radius:999px;
+    background:var(--surface-2); color:var(--muted);
+  }
+  .recent-remove { flex:none; width:34px; height:34px; padding:0; border:0; background:transparent; color:var(--muted); font-size:18px; }
+  .recent-remove:hover { color:var(--err); background:var(--surface-2); }
 
-  /* cards */
-  .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); margin-bottom:16px; }
-  .card h2 { font-size:18px; font-weight:600; margin:0 0 16px; }
+  /* customize card (screen 2) */
+  .setup-wrap { max-width:620px; margin:0 auto; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:24px; box-shadow:var(--shadow); margin-bottom:16px; }
+  .setup-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:18px; }
+  .setup-head h2 { font-family:"Bricolage Grotesque",Figtree,sans-serif; font-size:22px; font-weight:700; margin:0 0 2px; letter-spacing:-.3px; }
+  .setup-meta { font-size:13px; color:var(--muted); margin:0; }
+
+  /* live 1-row preview */
+  .preview-box {
+    margin-bottom:22px; padding:12px 14px; background:var(--bg); border:1px solid var(--line); border-radius:var(--radius);
+  }
+  .preview-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin-bottom:8px; display:flex; justify-content:space-between; }
+  .preview-row {
+    display:flex; align-items:center; gap:12px; padding:11px 14px;
+    background:var(--surface); border:1px solid var(--line); border-radius:10px;
+  }
+  .preview-row .main { font-weight:500; }
+
+  .setup-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }
+  @media (max-width:560px) { .setup-grid { grid-template-columns:1fr; } }
   .field { margin-bottom:16px; }
+  .setup-grid .field { margin-bottom:0; }
   .field > label, .field > .lbl { display:block; font-size:13px; font-weight:500; color:var(--muted); margin-bottom:6px; }
-  .field select { width:100%; max-width:340px; }
+  .field select, .field input[type=text] { width:100%; max-width:none; }
+  .field input[type=text] {
+    font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line);
+    border-radius:10px; height:40px; padding:0 12px;
+  }
+  .field input[type=text]:focus { background:var(--surface); border-color:var(--accent-ink); outline:none; }
   .checks { display:flex; flex-wrap:wrap; gap:8px; }
   .checks label {
-    display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border:1px solid var(--line);
-    border-radius:999px; cursor:pointer; user-select:none; transition:background .15s, border-color .15s;
+    display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border:1px solid var(--line);
+    border-radius:999px; cursor:pointer; user-select:none; font-size:13px; transition:background .15s, border-color .15s;
   }
-  .checks label:has(input:checked) { background:var(--accent-soft); border-color:var(--accent-ink); }
+  .checks label:has(input:checked) { background:var(--accent-soft); border-color:var(--accent-ink); color:var(--accent-ink); font-weight:500; }
   .checks input { accent-color:var(--accent); margin:0; }
 
-  /* progress */
-  .progress { display:flex; align-items:center; gap:16px; }
-  .progress .meta { min-width:0; }
-  .progress .count { font-size:20px; font-weight:600; letter-spacing:-.3px; }
-  .progress .file { color:var(--muted); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .track { flex:1; height:10px; border-radius:99px; background:var(--surface-2); overflow:hidden; }
-  .fill { height:100%; width:0; background:var(--accent-ink); border-radius:99px; transition:width .3s ease; }
-  .pct { font-weight:600; color:var(--accent-ink); min-width:44px; text-align:right; }
+  /* tracking mode selector */
+  .mode-group { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+  @media (max-width:520px) { .mode-group { grid-template-columns:1fr; } }
+  .mode-card {
+    display:flex; flex-direction:column; align-items:flex-start; gap:2px; height:auto;
+    padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--bg); text-align:left;
+  }
+  .mode-card strong { font-size:14px; font-weight:600; color:var(--text); }
+  .mode-card span { font-size:12px; color:var(--muted); font-weight:400; line-height:1.3; }
+  .mode-card[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--accent-ink); }
+  .mode-card[aria-pressed="true"] strong { color:var(--accent-ink); }
+  .custom-box { margin-top:10px; }
+  .field-hint { font-size:12px; color:var(--muted); margin:5px 0 0; }
 
-  /* toolbar */
-  .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:16px; }
-  .seg { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; height:40px; background:var(--surface); }
-  .seg button { border:0; border-radius:0; height:100%; background:transparent; padding:0 16px; color:var(--muted); }
-  .seg button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent-ink); }
+  .setup-foot {
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+    margin-top:20px; padding-top:16px; border-top:1px solid var(--line);
+  }
+  .trust-note { font-size:12px; color:var(--muted); max-width:360px; line-height:1.45; }
+  .trust-note code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11.5px; background:var(--surface-2); padding:1px 5px; border-radius:4px; color:var(--text); }
+  .setup-btns { display:flex; align-items:center; gap:8px; margin-left:auto; }
+
+  /* file header (screen 3) */
+  .filehead { display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap; }
+  .filehead-title { display:flex; align-items:center; gap:10px; flex:1 1 220px; min-width:0; }
+  .filehead h2 { margin:0; font-family:"Bricolage Grotesque",Figtree,sans-serif; font-size:22px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sync-pill {
+    flex:none; display:inline-flex; align-items:center; gap:6px; height:26px; padding:0 10px;
+    border-radius:999px; font-size:12px; font-weight:500; background:var(--surface-2); color:var(--muted);
+  }
+  .sync-dot { width:7px; height:7px; border-radius:50%; background:var(--muted); }
+  .sync-pill.live { background:var(--ok-soft); color:var(--ok); }
+  .sync-pill.live .sync-dot { background:var(--ok); }
+  .sync-pill.sample { background:var(--accent-soft); color:var(--accent-ink); }
+  .sync-pill.sample .sync-dot { background:var(--accent-ink); }
+
   .view { position:relative; }
-  #viewBtn, #downloadBtn { display:inline-flex; align-items:center; justify-content:space-between; gap:8px; white-space:nowrap; padding-right:12px; }
-  #viewBtn::after, #downloadBtn::after, #colArrow::before { content:""; flex:none; width:20px; height:20px; background:var(--chev) center/20px no-repeat; }
-  #viewMenu, #downloadMenu { position:absolute; top:46px; left:0; z-index:4; width:240px; max-height:60dvh; overflow:auto; padding:8px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
-  #viewMenu label { display:flex; flex:1; min-width:0; align-items:center; gap:10px; padding:7px 8px; border-radius:8px; cursor:pointer; overflow-wrap:anywhere; }
+  #downloadMenu, #viewMenu {
+    position:absolute; top:44px; right:0; z-index:8; width:240px; max-height:60dvh; overflow:auto;
+    padding:6px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow-lg);
+  }
+  #downloadMenu button { display:flex; align-items:center; justify-content:space-between; width:100%; height:auto; padding:8px 10px; border:0; border-radius:8px; text-align:left; font-size:14px; }
+  .menu-label { margin-top:6px; padding:8px 10px 4px; border-top:1px solid var(--line); font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .menu-title { padding:6px 8px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  #viewMenu label { display:flex; align-items:center; gap:10px; padding:7px 8px; border-radius:8px; cursor:pointer; font-size:14px; overflow-wrap:anywhere; }
   #viewMenu label:hover { background:var(--surface-2); }
   #viewMenu input { flex:none; margin:0; accent-color:var(--accent); }
-  #downloadMenu button { display:block; width:100%; height:auto; padding:8px 10px; border:0; border-radius:8px; text-align:left; }
-  .view-row { display:flex; align-items:center; gap:4px; }
-  #colArrow { display:grid; place-items:center; flex:none; width:32px; height:32px; padding:0; border:0; background:transparent; }
-  #colArrow[aria-expanded="true"] { transform:rotate(180deg); }
-  .menu-title { padding:6px 8px; font-size:12px; color:var(--muted); }
 
-  /* filter & sort dropdowns, styled like View options */
+  /* progress summary */
+  .summary { margin:4px 0 22px; }
+  .status { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:8px; color:var(--text); }
+  .status-left { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  #progText { font-size:28px; font-weight:700; letter-spacing:-.5px; }
+  .breakdown { display:inline-flex; align-items:center; gap:10px; font-family:Figtree,sans-serif; font-size:13px; font-weight:500; color:var(--muted); }
+  .b-pass { color:var(--ok); }
+  .b-fail { color:var(--err); }
+  .b-flag { color:var(--warn); }
+  #pct { font-size:19px; font-weight:600; color:var(--accent-ink); }
+  .track { display:flex; height:10px; border-radius:99px; background:var(--surface-2); overflow:hidden; }
+  .fill { height:100%; width:0; background:var(--accent-ink); transition:width .25s ease; }
+  .fill.ok { background:var(--ok); }
+  .fill.err { background:var(--err); }
+  .fill.warn { background:var(--star); }
+  .summary.complete #progText, .summary.complete #pct { color:var(--ok); }
+  .summary.complete .fill.main-fill { background:var(--ok); }
+
+  /* board & toolbar */
+  .board { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+  .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:0 12px 10px; border-bottom:1px solid var(--line); }
+  .tabs { order:-1; flex-basis:calc(100% + 24px); margin:0 -12px 2px; padding:0 8px; display:flex; overflow-x:auto; border-bottom:1px solid var(--line); }
+  .tabs button {
+    flex:none; display:inline-flex; align-items:center; gap:6px; height:42px; padding:0 14px;
+    border:0; border-bottom:3px solid transparent; border-radius:0; background:transparent; color:var(--muted); font-size:14px;
+  }
+  .tabs button:hover { color:var(--text); background:transparent; }
+  .tabs button[aria-pressed="true"] { color:var(--accent-ink); border-bottom-color:var(--accent-ink); font-weight:600; }
+  .tabs svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .tab-cnt { font-size:12px; opacity:.8; }
+
+  /* custom dropdowns */
   .dd { position:relative; }
   .dd select { display:none; }
-  .dd-btn { width:160px; display:inline-flex; align-items:center; justify-content:space-between; gap:8px; padding-right:12px; }
+  .dd-btn {
+    width:auto; max-width:190px; display:inline-flex; align-items:center; justify-content:flex-start; gap:7px;
+    border-color:transparent; background:transparent; padding:0 11px; font-size:14px; color:var(--muted);
+  }
+  .dd-btn:hover { background:var(--surface-2); color:var(--text); }
+  .dd-btn.active { background:var(--accent-soft); color:var(--accent-ink); }
   .dd-btn span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .dd-btn::after { content:""; flex:none; width:20px; height:20px; background:var(--chev) center/20px no-repeat; }
-  .dd-menu { position:absolute; top:46px; left:0; z-index:4; width:240px; max-height:60dvh; overflow:auto; padding:8px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
-  .dd-menu label { display:flex; align-items:center; gap:10px; padding:7px 8px; border-radius:8px; cursor:pointer; overflow-wrap:anywhere; }
+  .dd-btn::before, #viewBtn::before {
+    content:""; flex:none; width:18px; height:18px; background:currentColor;
+    -webkit-mask:var(--ico) center/contain no-repeat; mask:var(--ico) center/contain no-repeat;
+  }
+  .dd:has(#filterCol) { --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 7h16M7 12h10M10 17h4'/%3E%3C/svg%3E"); }
+  .dd:has(#filterVal) .dd-btn::before, .dd:has(#pageSize) .dd-btn::before { content:none; }
+  .dd:has(#sort) { --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4'/%3E%3C/svg%3E"); }
+  #viewBtn { --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4'/%3E%3C/svg%3E"); width:38px; height:38px; padding:0; display:grid; place-items:center; border-color:transparent; background:transparent; color:var(--muted); }
+  #viewBtn:hover { background:var(--surface-2); color:var(--text); }
+  .dd-menu {
+    position:absolute; top:44px; left:0; z-index:8; width:230px; max-height:60dvh; overflow:auto;
+    padding:6px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow-lg);
+  }
+  .dd-menu label { display:flex; align-items:center; gap:10px; padding:7px 8px; border-radius:8px; cursor:pointer; font-size:14px; overflow-wrap:anywhere; }
   .dd-menu label:hover { background:var(--surface-2); }
   .dd-menu input { flex:none; margin:0; accent-color:var(--accent); }
 
-  /* file header */
-  main:has(#actions:not([hidden])) > h1, main:has(#actions:not([hidden])) > .sub { display:none; }
-  .filehead { display:flex; align-items:center; gap:8px; }
-  .filehead h2 { flex:1; min-width:0; margin:0; font-size:22px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  button.text { border-color:transparent; background:transparent; color:var(--accent-ink); }
-  button.icon { font-size:22px; line-height:1; }
-  #downloadBtn::after { content:none; }
-  #downloadBtn.icon { display:grid; place-content:center; padding:0; }
-  #downloadMenu { left:auto; right:0; }
-  .menu-label { margin-top:6px; padding:10px 10px 4px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); }
-  .summary { margin:2px 0 24px; }
-  .status { margin-bottom:8px; font-size:13px; color:var(--muted); }
-  .summary .track { height:6px; }
-
-  /* toolbar */
-  .toolbar .search { min-width:160px; }
-  .toolbar .dd-btn { width:auto; max-width:200px; justify-content:flex-start; border-color:transparent; background:transparent; padding:0 12px; }
-  .toolbar .dd-btn:hover, #viewBtn:hover { background:var(--surface-2); }
-  .toolbar .dd-btn::after { content:none; }
-  .toolbar .dd-btn::before, #viewBtn::before { content:""; flex:none; width:20px; height:20px; background:var(--muted); -webkit-mask:var(--ico) center/contain no-repeat; mask:var(--ico) center/contain no-repeat; }
-  .dd:has(#filterCol) { --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 7h16M7 12h10M10 17h4'/%3E%3C/svg%3E"); }
-  .dd:has(#filterVal) .dd-btn::before { content:none; }
-  .dd:has(#sort) { --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4'/%3E%3C/svg%3E"); }
-  #viewBtn { --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4'/%3E%3C/svg%3E"); width:40px; padding:0; justify-content:center; border-color:transparent; background:transparent; }
-  #viewBtn::after { content:none; }
-  .tabs { flex-basis:100%; display:flex; overflow-x:auto; border-bottom:1px solid var(--line); }
-  .tabs button { flex:none; display:inline-flex; align-items:center; gap:6px; height:42px; padding:0 16px; border:0; border-bottom:3px solid transparent; border-radius:0; background:transparent; color:var(--muted); }
-  .tabs button[aria-pressed="true"] { color:var(--accent-ink); border-bottom-color:var(--accent-ink); }
-  .tabs button:focus-visible { outline-offset:-2px; }
-  .tabs svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-
-  /* paging, joined to the bottom of the list */
-  #list { border-radius:var(--radius) var(--radius) 0 0; border-bottom:0; box-shadow:none; }
-  .pager { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding:6px 10px; font-size:13px; color:var(--muted); background:var(--surface); border:1px solid var(--line); border-radius:0 0 var(--radius) var(--radius); }
-  .pager .dd-btn { width:auto; height:34px; border-color:transparent; font-size:13px; }
-  .pager .dd-menu { top:auto; bottom:40px; width:120px; }
-  .pager > button:disabled { opacity:.35; cursor:default; }
-  #pageInfo { margin:0 8px; white-space:nowrap; }
-  @media (max-width:480px) { .pager-label { display:none; } }
-
-  @media (max-width:600px) {
-    .toolbar .search { flex-basis:100%; }
-    .tabs button { flex:1 0 auto; justify-content:center; gap:4px; padding:0 7px; }
-    .tabs svg { width:16px; height:16px; }
-  }
-
   /* list */
-  ul { list-style:none; margin:0; padding:0; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
-  #list > li:first-child { border-radius:var(--radius) var(--radius) 0 0; }
-  li { display:flex; align-items:center; gap:14px; padding:12px 18px; border-bottom:1px solid var(--line); transition:background .12s; }
-  li:last-child { border-bottom:0; }
-  li:hover { background:var(--surface-2); }
-  li.none { justify-content:center; color:var(--muted); padding:36px; }
-  li.none:hover { background:transparent; }
-  li.done .main { text-decoration:line-through; color:var(--muted); }
-  .main { flex:1 1 0; min-width:min(240px, 40%); overflow-wrap:break-word; }
-  .main a { color:inherit; text-decoration:none; }
-  .main a:hover { color:var(--accent-ink); text-decoration:underline; }
-  /* edit, delete (items added in Tickr) and hide (items from the file) */
-  button.act { flex:none; width:36px; height:36px; padding:0; border:0; border-radius:50%; background:transparent; display:grid; place-items:center; }
-  button.act:hover { background:var(--surface-2); }
-  button.act:hover svg { stroke:var(--accent-ink); }
-  #delBtn { margin-right:auto; color:var(--err); }
-  button.act svg, .seg svg { width:20px; height:20px; fill:none; stroke:var(--muted); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-  .seg svg { display:block; stroke:currentColor; }
+  #list { list-style:none; margin:0; padding:0; }
+  #list > li {
+    display:flex; align-items:center; gap:12px; padding:11px 16px;
+    border-bottom:1px solid var(--line); transition:background .12s; cursor:pointer;
+  }
+  #list > li:last-child { border-bottom:0; }
+  #list > li:hover { background:var(--surface-2); }
+  #list > li.active { background:var(--accent-soft); }
+  #list > li.none { justify-content:center; flex-direction:column; gap:10px; text-align:center; color:var(--muted); padding:40px 20px; cursor:default; }
+  #list > li.none:hover { background:transparent; }
+  #list > li.done .main { text-decoration:line-through; color:var(--muted); }
 
-  /* expandable rows */
-  li { flex-wrap:wrap; }
-  li.has-more { cursor:pointer; }
-  button.expand { flex:none; width:36px; height:36px; padding:0; border:0; border-radius:50%; background:transparent; }
-  button.expand::before { content:""; display:block; width:100%; height:100%; background:var(--chev) center/20px no-repeat; }
-  button.expand[aria-expanded="true"] { transform:rotate(180deg); }
-  .more { flex-basis:100%; display:grid; grid-template-columns:minmax(0,max-content) minmax(0,1fr); gap:6px 16px; margin:0; padding:2px 0 4px 50px; cursor:auto; font-size:14px; overflow-wrap:anywhere; }
-  .more dt { color:var(--muted); max-width:180px; }
-  .more dd { margin:0; white-space:pre-line; }
+  .main { flex:1 1 0; min-width:0; overflow-wrap:break-word; display:flex; align-items:center; gap:6px; }
+  .main-text { overflow-wrap:anywhere; }
+  .ext-link {
+    flex:none; display:inline-grid; place-items:center; width:24px; height:24px; border-radius:6px;
+    color:var(--muted); text-decoration:none; opacity:.7; transition:opacity .15s, background .15s, color .15s;
+  }
+  .ext-link:hover { opacity:1; color:var(--accent-ink); background:var(--accent-soft); }
+  .ext-link svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 
+  .row-badge {
+    flex:none; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    font-size:12px; font-weight:500; padding:3px 10px; border-radius:999px;
+    background:var(--surface-2); color:var(--muted);
+  }
+  #list > li.active .row-badge { background:var(--surface); }
 
-  /* star (important), note, and tick (completed, same shape as the logo) */
-  button.tick, button.note { flex:none; width:36px; height:36px; padding:0; border:0; border-radius:50%; background:transparent; display:grid; place-items:center; }
-  button.tick:hover, button.note:hover { background:var(--surface-2); }
-  button.tick svg, button.note svg { width:22px; height:22px; fill:none; stroke:var(--muted); stroke-linecap:round; stroke-linejoin:round; transition:transform .15s; }
-  button.tick svg { stroke-width:2.6; }
+  /* checklist tick */
+  button.tick { flex:none; width:34px; height:34px; padding:0; border:0; border-radius:50%; background:transparent; display:grid; place-items:center; }
+  button.tick:hover { background:var(--surface-2); }
+  button.tick svg { width:21px; height:21px; fill:none; stroke:var(--muted); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; transition:transform .15s; }
   button.tick:hover svg { stroke:var(--accent-ink); }
   button.tick[aria-pressed="true"] svg rect { fill:var(--accent-ink); stroke:var(--accent-ink); }
   button.tick[aria-pressed="true"] svg path { stroke:var(--surface); }
   button.tick:active svg { transform:scale(.85); }
-  button.imp { flex:none; width:36px; height:36px; padding:0; border:0; border-radius:50%; background:transparent; display:grid; place-items:center; }
-  button.imp:hover { background:var(--surface-2); }
-  button.imp svg { width:22px; height:22px; fill:none; stroke:var(--muted); stroke-width:1.8; stroke-linejoin:round; transition:transform .15s; }
+
+  /* review mode inline control */
+  .rev-group { flex:none; display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--surface); }
+  .rev-btn {
+    width:30px; height:28px; padding:0; border:0; border-right:1px solid var(--line); border-radius:0;
+    background:transparent; color:var(--muted); display:grid; place-items:center; font-size:13px;
+  }
+  .rev-btn:last-child { border-right:0; }
+  .rev-btn:hover { background:var(--surface-2); color:var(--text); }
+  .rev-btn svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2.3; stroke-linecap:round; stroke-linejoin:round; }
+  .rev-btn[data-v="pass"][aria-pressed="true"] { background:var(--ok-soft); color:var(--ok); }
+  .rev-btn[data-v="fail"][aria-pressed="true"] { background:var(--err-soft); color:var(--err); }
+  .rev-btn[data-v="flag"][aria-pressed="true"] { background:var(--warn-soft); color:var(--warn); }
+
+  /* custom stage pill */
+  .stage-btn {
+    flex:none; min-width:96px; max-width:136px; height:28px; padding:0 10px;
+    border:1px solid var(--line); border-radius:999px; background:var(--bg); color:var(--muted);
+    font-size:12px; font-weight:500; display:inline-flex; align-items:center; gap:6px;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .stage-btn:hover { border-color:var(--accent-ink); color:var(--text); }
+  .stage-dot { width:7px; height:7px; border-radius:50%; background:var(--line); flex:none; }
+  .stage-btn.mid { background:var(--accent-soft); border-color:transparent; color:var(--accent-ink); }
+  .stage-btn.mid .stage-dot { background:var(--accent-ink); }
+  .stage-btn.final { background:var(--ok-soft); border-color:transparent; color:var(--ok); }
+  .stage-btn.final .stage-dot { background:var(--ok); }
+
+  /* hover row actions */
+  .row-acts { flex:none; display:flex; align-items:center; gap:2px; }
+  button.imp, button.note, button.kebab {
+    flex:none; width:32px; height:32px; padding:0; border:0; border-radius:50%; background:transparent; display:grid; place-items:center;
+  }
+  button.imp:hover, button.note:hover, button.kebab:hover { background:var(--surface-2); }
+  button.imp svg { width:19px; height:19px; fill:none; stroke:var(--muted); stroke-width:1.8; stroke-linejoin:round; transition:transform .15s; }
   button.imp:hover svg { stroke:var(--star); }
   button.imp[aria-pressed="true"] svg { fill:var(--star); stroke:var(--star); }
-  button.imp:active svg { transform:scale(.85); }
-  button.note svg { stroke-width:1.8; }
+  button.note svg { width:19px; height:19px; fill:none; stroke:var(--muted); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   button.note:hover svg, button.note.has svg { stroke:var(--accent-ink); }
   button.note.has svg .page { fill:var(--accent-soft); }
+  button.kebab { color:var(--muted); font-size:18px; }
 
-  /* note modal */
-  dialog { width:min(640px, calc(100vw - 24px)); max-height:calc(100dvh - 32px); padding:20px; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); color:var(--text); box-shadow:var(--shadow); }
-  dialog::backdrop { background:rgba(0,0,0,.5); }
-  .note-head { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
-  .note-head h2 { flex:1; min-width:0; margin:0; font-size:17px; font-weight:600; overflow-wrap:anywhere; }
-  #noteText, #notePreview { display:block; width:100%; height:min(360px, 50dvh); margin:0 0 12px; padding:14px; border:1px solid var(--line); border-radius:8px; overflow:auto; }
-  #noteText { resize:vertical; background:var(--bg); color:var(--text); font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
-  .note-foot { display:flex; justify-content:flex-end; gap:8px; }
-  #notePreview { overflow-wrap:anywhere; }
-  #notePreview > :first-child { margin-top:0; }
-  #notePreview ul, #notePreview ol { list-style:revert; margin:8px 0; padding-left:24px; background:none; border:0; border-radius:0; box-shadow:none; overflow:visible; }
-  #notePreview li { display:list-item; padding:0; border:0; }
-  #notePreview li:hover { background:none; }
-  #notePreview li.task { list-style:none; margin-left:-20px; }
-  #notePreview li input[type=checkbox] { accent-color:var(--accent); width:16px; height:16px; margin-right:6px; vertical-align:-3px; cursor:default; }
-  #notePreview a { color:var(--accent-ink); }
-  #notePreview code { background:var(--surface-2); padding:1px 5px; border-radius:4px; font-size:13px; }
-  #notePreview pre { background:var(--surface-2); padding:12px; border-radius:8px; overflow:auto; }
-  #notePreview pre code { padding:0; }
-  #notePreview blockquote { margin:8px 0; padding-left:12px; border-left:3px solid var(--line); color:var(--muted); }
-  #notePreview table { border-collapse:collapse; }
-  #notePreview th, #notePreview td { border:1px solid var(--line); padding:4px 10px; }
-  #notePreview .empty { color:var(--muted); }
+  @media (hover:hover) and (min-width:641px) {
+    #list > li .imp:not([aria-pressed="true"]),
+    #list > li .note:not(.has),
+    #list > li .kebab { opacity:0; }
+    #list > li:hover :is(.imp,.note,.kebab),
+    #list > li:focus-within :is(.imp,.note,.kebab),
+    #list > li.active :is(.imp,.note,.kebab),
+    #list > li .kebab[aria-expanded="true"] { opacity:1; }
+  }
 
-  /* add item modal */
-  #addDlg { width:min(480px, calc(100vw - 24px)); }
-  #addDlg h2 { margin:0 0 16px; font-size:17px; font-weight:600; }
-  #addDlg select, #addDlg input { width:100%; max-width:none; }
-  #addDlg input { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:8px; height:40px; padding:0 12px; }
+  .row-menu { position:relative; flex:none; }
+  .pop { position:absolute; right:0; top:36px; z-index:9; width:156px; padding:6px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow-lg); }
+  .pop.up { top:auto; bottom:36px; }
+  .pop button { display:flex; align-items:center; gap:9px; width:100%; height:36px; border:0; border-radius:8px; padding:0 10px; font-size:14px; }
+  .pop svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* pager */
+  .pager {
+    display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px;
+    padding:6px 12px; font-size:13px; color:var(--muted); border-top:1px solid var(--line);
+  }
+  .pager .dd-btn { height:34px; font-size:13px; padding:0 8px; }
+  .pager .dd-menu { top:auto; bottom:40px; width:110px; }
+  .pager > button:disabled { opacity:.35; cursor:default; }
+  #pageInfo { margin:0 6px; white-space:nowrap; }
+
+  /* unified slide-over side sheet */
+  .sheet-backdrop {
+    position:fixed; inset:0; z-index:15; background:rgba(0,0,0,.22); opacity:0; pointer-events:none;
+    transition:opacity .2s ease;
+  }
+  .sheet-backdrop.open { opacity:1; pointer-events:auto; }
+  .sheet {
+    position:fixed; top:0; right:0; bottom:0; z-index:16; width:min(470px, 100vw);
+    background:var(--surface); border-left:1px solid var(--line); box-shadow:var(--shadow-lg);
+    display:flex; flex-direction:column; transform:translateX(100%); transition:transform .22s cubic-bezier(.2,0,0,1);
+  }
+  .sheet.open { transform:translateX(0); }
+  .sheet-top {
+    display:flex; align-items:center; gap:6px; padding:12px 16px; border-bottom:1px solid var(--line);
+  }
+  .sheet-pos { font-size:13px; color:var(--muted); margin-right:auto; }
+  .sheet-body { flex:1; overflow:auto; padding:20px; display:flex; flex-direction:column; gap:20px; }
+  .sheet-title-wrap h3 {
+    font-family:"Bricolage Grotesque",Figtree,sans-serif; font-size:21px; font-weight:700;
+    margin:0 0 8px; line-height:1.25; overflow-wrap:anywhere;
+  }
+  .sheet-link {
+    display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:500;
+    color:var(--accent-ink); text-decoration:none; padding:4px 10px; border-radius:8px; background:var(--accent-soft);
+  }
+  .sheet-link:hover { text-decoration:underline; }
+  .sheet-link svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+
+  .sheet-section-head {
+    display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;
+  }
+  .sheet-section-head h4 {
+    margin:0; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--muted);
+  }
+  .sheet-status-bar { display:flex; flex-wrap:wrap; gap:8px; }
+  .sheet-status-btn {
+    height:34px; padding:0 14px; border-radius:999px; font-size:13px; font-weight:500;
+    background:var(--bg); border:1px solid var(--line); color:var(--text);
+  }
+  .sheet-status-btn[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--accent-ink); color:var(--accent-ink); font-weight:600; }
+  .sheet-status-btn.s-pass[aria-pressed="true"] { background:var(--ok-soft); border-color:var(--ok); color:var(--ok); }
+  .sheet-status-btn.s-fail[aria-pressed="true"] { background:var(--err-soft); border-color:var(--err); color:var(--err); }
+  .sheet-status-btn.s-flag[aria-pressed="true"] { background:var(--warn-soft); border-color:var(--warn); color:var(--warn); }
+
+  .sheet-dl {
+    display:grid; grid-template-columns:minmax(90px, max-content) minmax(0, 1fr); gap:10px 16px;
+    margin:0; padding:14px; background:var(--bg); border:1px solid var(--line); border-radius:var(--radius);
+    font-size:14px; overflow-wrap:anywhere;
+  }
+  .sheet-dl dt { color:var(--muted); font-size:13px; }
+  .sheet-dl dd { margin:0; white-space:pre-line; }
+  .sheet-dl dd a { color:var(--accent-ink); }
+  .sheet-empty-fields { font-size:13px; color:var(--muted); margin:0; }
+
+  /* markdown note inside side sheet & expanded modal */
+  .note-head-acts { display:inline-flex; align-items:center; gap:6px; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; height:30px; background:var(--bg); }
+  .seg button { border:0; border-radius:0; height:100%; background:transparent; padding:0 12px; color:var(--muted); font-size:12px; }
+  .seg button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent-ink); font-weight:600; }
+  button.note-exp { width:30px; height:30px; border:1px solid var(--line); background:var(--bg); }
+  button.note-exp:hover { background:var(--surface-2); border-color:var(--accent-ink); }
+  button.note-exp:hover svg { stroke:var(--accent-ink); }
+  button.note-exp svg { width:14px; height:14px; }
+
+  #noteText, #notePreview {
+    display:block; width:100%; min-height:190px; max-height:360px; padding:12px 14px;
+    border:1px solid var(--line); border-radius:10px; overflow:auto;
+  }
+  .md-input {
+    background:var(--bg); color:var(--text);
+    font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  #noteText { resize:vertical; }
+  .md-input:focus { background:var(--surface); border-color:var(--accent-ink); outline:none; }
+  .md-body { background:var(--bg); font-size:14px; overflow-wrap:anywhere; }
+  .md-body > :first-child { margin-top:0; }
+  .md-body ul, .md-body ol { margin:8px 0; padding-left:22px; }
+  .md-body li.task { list-style:none; margin-left:-18px; }
+  .md-body li input[type=checkbox] { accent-color:var(--accent); width:15px; height:15px; margin-right:6px; vertical-align:-2px; }
+  .md-body a { color:var(--accent-ink); }
+  .md-body code { background:var(--surface-2); padding:1px 5px; border-radius:4px; font-size:12.5px; }
+  .md-body pre { background:var(--surface-2); padding:10px 12px; border-radius:8px; overflow:auto; }
+  .md-body pre code { padding:0; }
+  .md-body blockquote { margin:8px 0; padding-left:12px; border-left:3px solid var(--line); color:var(--muted); }
+  .md-body table { border-collapse:collapse; width:100%; }
+  .md-body th, .md-body td { border:1px solid var(--line); padding:5px 8px; text-align:left; }
+  .md-body .empty { color:var(--muted); font-size:13px; margin:0; }
+  .note-bar { display:flex; align-items:center; justify-content:space-between; margin-top:8px; gap:8px; }
+  .note-state { font-size:12px; color:var(--muted); }
+
+  /* expanded note modal */
+  #noteModal {
+    width:min(960px, calc(100vw - 28px)); height:min(82dvh, 760px); max-height:calc(100dvh - 28px);
+    padding:0; overflow:hidden;
+  }
+  #noteModal[open] { display:flex; flex-direction:column; }
+  .note-modal-head {
+    display:flex; align-items:center; gap:10px; padding:14px 18px; border-bottom:1px solid var(--line);
+  }
+  .note-modal-head h2 {
+    flex:1; min-width:0; margin:0; font-size:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .note-modal-body {
+    flex:1; min-height:0; padding:16px 18px; display:grid; grid-template-columns:1fr; gap:14px;
+  }
+  .note-modal-body.split { grid-template-columns:1fr 1fr; }
+  #noteModalText, #noteModalPreview {
+    display:block; width:100%; height:100%; min-height:0; padding:16px 18px;
+    border:1px solid var(--line); border-radius:12px; overflow:auto;
+  }
+  #noteModalText { resize:none; font-size:14px; line-height:1.65; }
+  #noteModalPreview { font-size:15px; line-height:1.65; }
+  .note-modal-foot {
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:12px 18px; border-top:1px solid var(--line);
+  }
+  .note-modal-foot .btns { display:flex; align-items:center; gap:8px; }
+  @media (max-width:720px) {
+    #noteModalTabs [data-v="split"] { display:none; }
+    .note-modal-body.split { grid-template-columns:1fr; }
+  }
+
+  /* dialogs */
+  dialog {
+    width:min(500px, calc(100vw - 24px)); max-height:calc(100dvh - 32px); padding:22px;
+    border:1px solid var(--line); border-radius:16px; background:var(--surface); color:var(--text); box-shadow:var(--shadow-lg);
+  }
+  dialog::backdrop { background:rgba(0,0,0,.45); }
+  dialog h2 { font-family:"Bricolage Grotesque",Figtree,sans-serif; margin:0 0 12px; font-size:20px; font-weight:700; }
+  .dlg-foot { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+  #addDlg input[type=text], #addDlg select { width:100%; max-width:none; }
+  #addDlg input[type=text] { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:10px; height:40px; padding:0 12px; }
   #addDlg input[aria-invalid="true"] { border-color:var(--err); }
   #addError { color:var(--err); font-size:13px; margin:0 0 12px; }
+  #delBtn { margin-right:auto; color:var(--err); border-color:transparent; background:transparent; }
+  #delBtn:hover { background:var(--err-soft); }
+
+  /* inspect CSV modal */
+  #inspectDlg { width:min(680px, calc(100vw - 24px)); }
+  .col-pills { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .col-pill { font-size:12px; padding:3px 9px; border-radius:999px; background:var(--surface-2); color:var(--text); font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  .col-pill.tickr { background:var(--accent-soft); color:var(--accent-ink); }
+  .csv-raw {
+    margin:0; padding:12px; max-height:300px; overflow:auto; border-radius:10px;
+    background:var(--bg); border:1px solid var(--line);
+    font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; white-space:pre;
+  }
+
+  /* coming soon modal */
+  .soon-list { margin:12px 0 0; padding-left:18px; color:var(--muted); font-size:14px; line-height:1.7; }
+  .soon-list strong { color:var(--text); }
+
+  /* shortcuts modal */
+  .kbd-grid { display:grid; grid-template-columns:auto 1fr; gap:8px 16px; align-items:center; font-size:14px; }
+  kbd {
+    display:inline-block; padding:2px 7px; font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    background:var(--surface-2); border:1px solid var(--line); border-radius:6px; color:var(--text);
+  }
 
   /* toast */
   .toast {
     position:fixed; left:50%; bottom:24px; transform:translate(-50%, 20px); opacity:0; pointer-events:none;
-    background:#323232; color:#fff; padding:12px 20px; border-radius:8px; font-size:14px; box-shadow:0 4px 12px rgba(0,0,0,.3);
-    transition:opacity .2s, transform .2s; z-index:20; max-width:90vw;
+    background:#323232; color:#fff; padding:11px 18px; border-radius:10px; font-size:14px; box-shadow:0 4px 14px rgba(0,0,0,.3);
+    transition:opacity .2s, transform .2s; z-index:30; max-width:90vw;
   }
   .toast.show { opacity:1; transform:translate(-50%, 0); }
   .toast.err { background:var(--err); color:#fff; }
 
   noscript { display:block; padding:16px; text-align:center; color:var(--err); }
-  @media (max-width:600px) {
-    h1 { font-size:24px; }
+  @media (max-width:640px) {
     .gh { width:36px; padding:0; justify-content:center; }
     .gh span { display:none; }
-    li { flex-wrap:wrap; }
-    li { column-gap:6px; }
-    .main { min-width:0; }
-    li .kebab, li button.note, li button.tick, li button.expand, li button.imp { width:32px; }
-    .more { order:4; padding-left:36px; }
-    .progress { flex-wrap:wrap; }
-    .track { flex-basis:100%; order:3; }
+    .toolbar .search { flex-basis:100%; }
+    .row-badge { display:none; }
+    #list > li { gap:8px; padding:10px 12px; }
+    .pager-label { display:none; }
   }
-  @media (max-width:400px) { .seg button { padding:0 10px; } }
-  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
-  h1, .status, .logo { font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif; }
-  .status { display:flex; justify-content:space-between; align-items:baseline; color:var(--text); }
-  #progText { font-size:30px; font-weight:700; letter-spacing:-.5px; }
-  #pct { font-size:20px; font-weight:600; color:var(--accent-ink); }
-  .summary .track { height:10px; }
-  .summary.complete #progText, .summary.complete #pct { color:var(--ok); }
-  .summary.complete .fill { background:var(--ok); }
-  .row-menu { position:relative; flex:none; }
-  button.kebab { width:36px; height:36px; padding:0; border:0; background:transparent; color:var(--muted); font-size:20px; }
-  .pop { position:absolute; right:0; top:40px; z-index:4; width:150px; padding:6px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
-  .pop.up { top:auto; bottom:40px; }
-  .pop button { display:flex; align-items:center; gap:10px; width:100%; border:0; border-radius:8px; padding:0 10px; }
-  .pop svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; }
-  .sample label { display:flex; align-items:center; gap:10px; cursor:pointer; animation:row-in .4s both; animation-delay:calc(var(--d) * .25s + .3s); }
-  .sample input { accent-color:var(--accent); width:16px; height:16px; margin:0; }
-  .sample small { margin-left:auto; padding-left:16px; color:var(--muted); }
-  .sample input:checked + span { text-decoration:line-through; color:var(--muted); }
-  @keyframes row-in { from { opacity:0; transform:translateX(-24px); } }
-  @media (prefers-reduced-motion:reduce) { .sample label { animation:none; } }
-  li.done .note, li.done .kebab { opacity:.45; }
-  @media (hover:hover) and (min-width:601px) {
-    li .note:not(.has), li .kebab { opacity:0; }
-    li:hover :is(.note,.kebab), li:focus-within :is(.note,.kebab), li .kebab[aria-expanded="true"] { opacity:1; }
-  }
-  li.none { flex-direction:column; gap:12px; text-align:center; }
-  #topLine { position:absolute; left:0; bottom:-2px; height:3px; background:var(--accent-ink); }
-  #topLine.complete { background:var(--ok); }
-  .board { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
-  .board .toolbar { margin:0; padding:0 12px 10px; border-bottom:1px solid var(--line); }
-  .board .tabs { order:-1; flex-basis:calc(100% + 24px); margin:0 -12px 2px; padding:0 8px; }
-  .board #list, .board #list > li:first-child { border:0; border-radius:0; box-shadow:none; }
-  .board #list > li:first-child:not(:last-child) { border-bottom:1px solid var(--line); }
-  .board .pager { border:0; border-top:1px solid var(--line); background:transparent; }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
 </head>
 <body>
 <header>
   <div class="head">
-    <div class="logo">
+    <button type="button" class="logo-btn" id="logoBtn" title="Back to home">
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--accent-text)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
       Tickr
-    </div>
+    </button>
     <div class="spacer"></div>
+    <button type="button" class="icon" id="keysBtn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    </button>
     <a class="gh" href="https://github.com/DevelopedBy-Siva/tickr" target="_blank" rel="noopener noreferrer" aria-label="Tickr on GitHub" title="GitHub">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      <span>GitHub</span>
     </a>
-    <button class="icon" id="themeBtn" aria-label="Switch light/dark theme" title="Switch theme">
+    <button type="button" class="icon" id="themeBtn" aria-label="Switch light/dark theme" title="Switch theme">
       <svg id="icoMoon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       <svg id="icoSun" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
     </button>
@@ -403,127 +779,325 @@
 
 <main>
   <h1>Bring your CSV. Work through it.</h1>
-  <p class="sub">Check off rows and add notes, all kept in your own file. No import, no account.</p>
+  <p class="sub">Check off or review rows and add Markdown notes, all kept in your own file. No import, no account.</p>
   <noscript>Tickr needs JavaScript to run.</noscript>
 
-  <div class="filehead" id="actions" hidden>
-    <h2 id="fileName"></h2>
-    <button class="text" id="openBtn">Open</button>
-    <div class="view" id="download">
-      <button class="icon" id="downloadBtn" aria-expanded="false" aria-controls="downloadMenu" aria-label="More options" title="More options">&#8942;</button>
-      <div id="downloadMenu" role="group" aria-label="More options" hidden>
-        <button id="colsBtn">Change main text and link</button>
-        <div class="menu-label">Download CSV</div>
-        <button data-dl="original">Original</button>
-        <button data-dl="all">With added items</button>
-        <button data-dl="tickr">Full backup</button>
+  <!-- Screen 1: Home / Empty state -->
+  <div class="home" id="drop">
+    <div class="hero-stage" id="heroStage" role="region" aria-label="Interactive preview: live CSV round-trip sync">
+      <div class="hero-bar">
+        <div class="hero-nav">
+          <div class="hero-tabs" id="heroTabs" role="group" aria-label="Preview tracking style">
+            <button type="button" data-hscene="0" aria-pressed="true">Review</button>
+            <button type="button" data-hscene="1" aria-pressed="false">Custom stages</button>
+            <button type="button" data-hscene="2" aria-pressed="false">Checklist</button>
+          </div>
+          <button type="button" class="hero-play" id="heroPlayBtn" aria-label="Resume preview animation" title="Resume animation" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5v13l11-6.5z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-grid">
+        <div class="hero-card">
+          <div class="hero-head">
+            <span class="hero-fname" id="heroFile">qa-release.csv</span>
+            <span class="hero-saved" id="heroSaved">Saved</span>
+          </div>
+          <div class="hero-csv" id="heroCsv" aria-label="Live CSV file preview"></div>
+        </div>
+
+        <div class="hero-bridge" id="heroBridge" aria-hidden="true">
+          <span class="bridge-arrow" id="heroBridgeArrow">&harr;</span>
+          <div class="bridge-line"><span class="bridge-dot" id="heroBridgeDot"></span></div>
+          <span class="bridge-lbl" id="heroBridgeLbl">Sync</span>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-head">
+            <span id="heroModeLbl">Tickr · Review</span>
+            <span class="hero-prog" id="heroProg"></span>
+          </div>
+          <div class="hero-track" aria-hidden="true">
+            <span class="hf-main" id="heroBarMain" style="width:0"></span>
+            <span class="hf-ok" id="heroBarOk" style="width:0"></span>
+            <span class="hf-err" id="heroBarErr" style="width:0"></span>
+            <span class="hf-warn" id="heroBarWarn" style="width:0"></span>
+          </div>
+          <div class="hero-rows" id="heroRows"></div>
+        </div>
       </div>
     </div>
-    <button class="primary" id="addBtn">+ Add item</button>
-  </div>
 
-  <!-- empty state -->
-  <div class="home" id="drop">
-    <div class="demo" role="group" aria-label="Sample: a CSV as a checklist">
-      <pre class="demo-card" aria-hidden="true">task,owner
-Check backups,Ana
-Review access,Raj
-Rotate keys,Mei</pre>
-      <span aria-hidden="true">&rarr;</span>
-      <div class="demo-card sample"><label style="--d:0"><input type="checkbox" checked><span>Check backups</span><small>Ana</small></label><label style="--d:1"><input type="checkbox"><span>Review access</span><small>Raj</small></label><label style="--d:2"><input type="checkbox"><span>Rotate keys</span><small>Mei</small></label></div>
+    <div class="home-cta">
+      <button type="button" class="primary" id="browseBtn">Open CSV</button>
     </div>
-    <button class="primary" id="browseBtn">Open CSV</button>
     <p class="hint">or drop a .csv file anywhere</p>
     <p class="hint" id="saveNote" hidden>In this browser, use Download CSV to save changes to a file.</p>
+
+    <div class="sources" aria-label="Upcoming cloud storage integrations">
+      <button type="button" class="src-btn" data-soon="github">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub Repo
+        <span class="soon-tag">Soon</span>
+      </button>
+      <button type="button" class="src-btn" data-soon="drive">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 13H4.5L12 3z"/><path d="M8.5 16l3.5-6 3.5 6"/><path d="M4.5 16l2.5 4h10l2.5-4"/></svg>
+        Google Drive
+        <span class="soon-tag">Soon</span>
+      </button>
+    </div>
+
+    <div class="samples" aria-label="Try a sample CSV">
+      <span>Try a sample:</span>
+      <button type="button" class="sample-chip" data-sample="prep">blind-75.csv <span>Prep</span></button>
+      <button type="button" class="sample-chip" data-sample="qa">qa-release.csv <span>QA Review</span></button>
+      <button type="button" class="sample-chip" data-sample="audit">access-audit.csv <span>Checklist</span></button>
+    </div>
+
     <section class="recent" id="recent" hidden aria-labelledby="recentTitle">
       <h2 id="recentTitle">Recent</h2>
       <div id="recentList"></div>
     </section>
   </div>
 
-  <!-- column setup -->
-  <section class="card" id="setup" hidden aria-labelledby="setupTitle">
-    <h2 id="setupTitle">Choose what to show</h2>
-    <div class="field">
-      <label for="mainSel">Main text</label>
-      <select id="mainSel"></select>
+  <!-- Screen 2: Customize card -->
+  <section class="setup-wrap" id="setup" hidden aria-labelledby="setupTitle">
+    <div class="card">
+      <div class="setup-head">
+        <div>
+          <h2 id="setupTitle">Customize your workspace</h2>
+          <p class="setup-meta" id="setupMeta"></p>
+        </div>
+        <button type="button" class="text" id="setupBackBtn">Change file</button>
+      </div>
+
+      <div class="preview-box">
+        <div class="preview-label">
+          <span>Live preview · Row 1</span>
+          <span id="previewHint">Click the control to test</span>
+        </div>
+        <div class="preview-row" id="setupPreview"></div>
+      </div>
+
+      <div class="setup-grid">
+        <div class="field">
+          <label for="mainSel">Main text</label>
+          <select id="mainSel"></select>
+        </div>
+        <div class="field">
+          <label for="linkSel">Clickable link (optional)</label>
+          <select id="linkSel"></select>
+        </div>
+        <div class="field">
+          <label for="badgeSel">Row badge (optional)</label>
+          <select id="badgeSel"></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="lbl">Detail fields (shown in side panel)</span>
+        <div class="checks" id="shownChecks"></div>
+      </div>
+
+      <div class="field">
+        <span class="lbl">Tracking style</span>
+        <div class="mode-group" id="modeGroup" role="group" aria-label="Tracking style">
+          <button type="button" class="mode-card" data-mode="checklist" aria-pressed="true">
+            <strong>Checklist</strong>
+            <span>Simple done / to do</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="review" aria-pressed="false">
+            <strong>Review</strong>
+            <span>Pass, Fail, or Flag rows</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="custom" aria-pressed="false">
+            <strong>Custom stages</strong>
+            <span>Your own 2–5 labels</span>
+          </button>
+        </div>
+        <div class="custom-box" id="customBox" hidden>
+          <input type="text" id="customStages" value="To learn, Revisit, Mastered" aria-label="Custom stages, comma separated" placeholder="e.g. To learn, Revisit, Mastered">
+          <p class="field-hint">Separate 2 to 5 stages with commas. The last stage counts as completed.</p>
+        </div>
+      </div>
+
+      <div class="setup-foot">
+        <div class="trust-note">
+          Progress saves inside <code>__tickr_*</code> columns in your file. Your original columns are never modified.
+        </div>
+        <div class="setup-btns">
+          <button type="button" id="setupCancelBtn" hidden>Cancel</button>
+          <button type="button" class="primary" id="applyBtn">Open list</button>
+        </div>
+      </div>
     </div>
-    <div class="field">
-      <label for="linkSel">Link (optional)</label>
-      <select id="linkSel"></select>
-    </div>
-    <div class="field">
-      <span class="lbl">Extra columns</span>
-      <div class="checks" id="shownChecks"></div>
-    </div>
-    <button class="primary" id="applyBtn">Show list</button>
   </section>
 
-  <!-- list -->
+  <!-- Screen 3: Workspace -->
+  <div class="filehead" id="actions" hidden>
+    <div class="filehead-title">
+      <h2 id="fileName"></h2>
+      <span class="sync-pill" id="syncPill"><span class="sync-dot"></span><span id="syncText"></span></span>
+    </div>
+    <button type="button" class="text" id="openBtn">Open</button>
+    <div class="view" id="download">
+      <button type="button" class="icon" id="downloadBtn" aria-expanded="false" aria-controls="downloadMenu" aria-label="More options" title="More options">&#8942;</button>
+      <div id="downloadMenu" role="group" aria-label="More options" hidden>
+        <button type="button" id="colsBtn">Customize workspace…</button>
+        <button type="button" id="inspectBtn">Inspect CSV &amp; columns</button>
+        <div class="menu-label">Download CSV</div>
+        <button type="button" data-dl="original">Original</button>
+        <button type="button" data-dl="all">With added items</button>
+        <button type="button" data-dl="tickr">Full backup</button>
+      </div>
+    </div>
+    <button type="button" class="primary" id="addBtn">+ Add item</button>
+  </div>
+
   <section id="app" hidden>
     <div class="summary" id="summary">
-      <div class="status"><span id="progText"></span><span id="pct"></span></div>
-      <div class="track" role="progressbar" aria-label="Completed" aria-valuemin="0" aria-valuemax="100" id="bar"><div class="fill" id="fill"></div></div>
+      <div class="status">
+        <div class="status-left">
+          <span id="progText"></span>
+          <span class="breakdown" id="breakdown" hidden></span>
+        </div>
+        <span id="pct"></span>
+      </div>
+      <div class="track" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" id="bar">
+        <div class="fill main-fill" id="fill"></div>
+        <div class="fill err" id="fillErr" hidden></div>
+        <div class="fill warn" id="fillWarn" hidden></div>
+      </div>
     </div>
 
     <div class="board">
-    <div class="toolbar">
-      <div class="search">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" id="search" placeholder="Search" aria-label="Search">
-      </div>
-      <select id="filterCol" aria-label="Filter by column"></select>
-      <select id="filterVal" aria-label="Filter value" hidden></select>
-      <select id="sort" aria-label="Sort"></select>
-      <div class="view" id="view">
-        <button id="viewBtn" aria-expanded="false" aria-controls="viewMenu" aria-label="Columns" title="Columns"></button>
-        <div id="viewMenu" role="group" aria-label="Columns" hidden>
-          <div class="menu-title">Columns</div>
-          <div id="colList"></div>
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" id="search" placeholder="Search ( / )" aria-label="Search">
         </div>
+        <select id="filterCol" aria-label="Filter by column"></select>
+        <select id="filterVal" aria-label="Filter value" hidden></select>
+        <select id="sort" aria-label="Sort"></select>
+        <div class="view" id="view">
+          <button type="button" id="viewBtn" aria-expanded="false" aria-controls="viewMenu" aria-label="Visible detail fields" title="Visible detail fields"></button>
+          <div id="viewMenu" role="group" aria-label="Visible detail fields" hidden>
+            <div class="menu-title">Side panel fields</div>
+            <div id="colList"></div>
+          </div>
+        </div>
+        <div class="tabs" id="show" role="group" aria-label="Filter by status"></div>
       </div>
-      <div class="tabs" id="show" role="group" aria-label="Show">
-        <button data-v="all" aria-pressed="true">All</button>
-        <button data-v="todo" aria-pressed="false">To do</button>
-        <button data-v="done" aria-pressed="false">Done</button>
-        <button data-v="imp" aria-pressed="false" title="Important"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Starred<span id="impCount"></span></button>
-        <button data-v="hidden" aria-pressed="false" title="Hidden items"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>Hidden<span id="hiddenCount"></span></button>
+
+      <ul id="list"></ul>
+
+      <div class="pager">
+        <span class="pager-label">Rows per page</span>
+        <select id="pageSize" aria-label="Rows per page">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+          <option value="0">All</option>
+        </select>
+        <span id="pageInfo" aria-live="polite"></span>
+        <button type="button" class="icon" id="prevPage" aria-label="Previous page" title="Previous page">&#8249;</button>
+        <button type="button" class="icon" id="nextPage" aria-label="Next page" title="Next page">&#8250;</button>
       </div>
-    </div>
-    <ul id="list"></ul>
-    <div class="pager">
-      <span class="pager-label">Rows per page</span>
-      <select id="pageSize" aria-label="Rows per page">
-        <option value="10">10</option>
-        <option value="25">25</option>
-        <option value="50">50</option>
-        <option value="100">100</option>
-        <option value="0">All</option>
-      </select>
-      <span id="pageInfo" aria-live="polite"></span>
-      <button type="button" class="icon" id="prevPage" aria-label="Previous page" title="Previous page">&#8249;</button>
-      <button type="button" class="icon" id="nextPage" aria-label="Next page" title="Next page">&#8250;</button>
-    </div>
     </div>
   </section>
 </main>
 
-<dialog id="noteDlg" aria-labelledby="noteTitle">
-  <div class="note-head">
-    <h2 id="noteTitle"></h2>
-    <div class="seg" id="noteTabs" role="group" aria-label="Note view">
-      <button data-v="edit">Edit</button>
-      <button data-v="preview">Preview</button>
+<!-- Unified Details + Markdown Notes Side Sheet -->
+<div class="sheet-backdrop" id="sheetBackdrop"></div>
+<aside class="sheet" id="sheet" aria-label="Row details and notes" aria-hidden="true">
+  <div class="sheet-top">
+    <span class="sheet-pos" id="sheetPos"></span>
+    <button type="button" class="icon" id="sheetPrev" aria-label="Previous item" title="Previous item (k)">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+    </button>
+    <button type="button" class="icon" id="sheetNext" aria-label="Next item" title="Next item (j)">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <button type="button" class="imp" id="sheetStar" aria-pressed="false" aria-label="Mark as important" title="Star (s)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+    </button>
+    <button type="button" class="icon" id="sheetClose" aria-label="Close panel" title="Close (Esc)">&times;</button>
+  </div>
+  <div class="sheet-body">
+    <div class="sheet-title-wrap">
+      <h3 id="sheetTitle"></h3>
+      <a class="sheet-link" id="sheetLink" href="#" target="_blank" rel="noopener noreferrer" hidden>
+        Open link
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>
+    </div>
+
+    <div>
+      <div class="sheet-section-head">
+        <h4>Status</h4>
+      </div>
+      <div class="sheet-status-bar" id="sheetStatus"></div>
+    </div>
+
+    <div>
+      <div class="sheet-section-head">
+        <h4>Details</h4>
+        <button type="button" class="text" id="sheetEditBtn" style="height:28px;font-size:12px" hidden>Edit fields</button>
+      </div>
+      <dl class="sheet-dl" id="sheetFields"></dl>
+      <p class="sheet-empty-fields" id="sheetEmptyFields" hidden>No extra fields for this row.</p>
+    </div>
+
+    <div>
+      <div class="sheet-section-head">
+        <h4>Markdown Note</h4>
+        <div class="note-head-acts">
+          <div class="seg" id="noteTabs" role="group" aria-label="Note view">
+            <button type="button" data-v="edit" aria-pressed="true">Edit</button>
+            <button type="button" data-v="preview" aria-pressed="false">Preview</button>
+          </div>
+          <button type="button" class="icon note-exp" id="noteExpandBtn" aria-label="Expand note in larger view" title="Expand note">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          </button>
+        </div>
+      </div>
+      <textarea id="noteText" class="md-input" aria-label="Note in Markdown" placeholder="Write your note. Markdown works: **bold**, # heading, - list, `code`, [link](https://…)"></textarea>
+      <div id="notePreview" class="md-body" hidden></div>
+      <div class="note-bar">
+        <span class="note-state" id="noteState">Ctrl/Cmd + Enter to save</span>
+        <button type="button" class="primary" id="noteSave" style="height:34px;font-size:13px;padding:0 14px">Save note</button>
+      </div>
     </div>
   </div>
-  <textarea id="noteText" aria-label="Note in Markdown" placeholder="Write your note. Markdown works: **bold**, # heading, - list, [link](https://…)"></textarea>
-  <div id="notePreview"></div>
-  <div class="note-foot">
-    <button id="noteClose">Close</button>
-    <button class="primary" id="noteSave">Save note</button>
+</aside>
+
+<!-- Expanded Markdown Note modal -->
+<dialog id="noteModal" aria-labelledby="noteModalTitle">
+  <div class="note-modal-head">
+    <h2 id="noteModalTitle"></h2>
+    <div class="seg" id="noteModalTabs" role="group" aria-label="Expanded note view">
+      <button type="button" data-v="edit" aria-pressed="true">Edit</button>
+      <button type="button" data-v="split" aria-pressed="false">Split</button>
+      <button type="button" data-v="preview" aria-pressed="false">Preview</button>
+    </div>
+    <button type="button" class="icon" id="noteModalClose" aria-label="Close expanded note" title="Close (Esc)">&times;</button>
+  </div>
+  <div class="note-modal-body" id="noteModalBody">
+    <textarea id="noteModalText" class="md-input" aria-label="Note in Markdown" placeholder="Write your note. Markdown works: **bold**, # heading, - list, `code`, [link](https://…)"></textarea>
+    <div id="noteModalPreview" class="md-body" hidden></div>
+  </div>
+  <div class="note-modal-foot">
+    <span class="note-state" id="noteModalState">Ctrl/Cmd + Enter to save</span>
+    <div class="btns">
+      <button type="button" id="noteModalDone">Done</button>
+      <button type="button" class="primary" id="noteModalSave">Save note</button>
+    </div>
   </div>
 </dialog>
 
+<!-- Add / Edit item modal -->
 <dialog id="addDlg" aria-labelledby="addTitle">
   <form id="addForm" novalidate>
     <h2 id="addTitle">Add item</h2>
@@ -533,12 +1107,52 @@ Rotate keys,Mei</pre>
     </div>
     <div id="addFields"></div>
     <p id="addError" role="alert" hidden></p>
-    <div class="note-foot">
+    <div class="dlg-foot">
       <button type="button" id="delBtn" hidden>Delete</button>
       <button type="button" id="addCancel">Cancel</button>
       <button type="submit" class="primary">Add item</button>
     </div>
   </form>
+</dialog>
+
+<!-- Inspect CSV modal -->
+<dialog id="inspectDlg" aria-labelledby="inspectTitle">
+  <h2 id="inspectTitle">Inspect CSV &amp; columns</h2>
+  <p class="hint" style="margin-bottom:12px">Original columns remain untouched. Tickr tracks progress only inside highlighted <code>__tickr_*</code> columns.</p>
+  <div class="col-pills" id="inspectCols"></div>
+  <pre class="csv-raw" id="inspectRaw"></pre>
+  <div class="dlg-foot">
+    <button type="button" class="primary" id="inspectClose">Done</button>
+  </div>
+</dialog>
+
+<!-- Coming soon modal (GitHub & Google Drive) -->
+<dialog id="soonDlg" aria-labelledby="soonTitle">
+  <h2 id="soonTitle">Coming soon</h2>
+  <p class="hint" id="soonDesc" style="font-size:14px;line-height:1.55;color:var(--text)"></p>
+  <ul class="soon-list" id="soonBullets"></ul>
+  <div class="dlg-foot">
+    <a class="gh" href="https://github.com/DevelopedBy-Siva/tickr" target="_blank" rel="noopener noreferrer" style="height:40px;padding:0 16px">Follow on GitHub</a>
+    <button type="button" class="primary" id="soonClose">Got it</button>
+  </div>
+</dialog>
+
+<!-- Keyboard shortcuts modal -->
+<dialog id="keysDlg" aria-labelledby="keysTitle">
+  <h2 id="keysTitle">Keyboard shortcuts</h2>
+  <div class="kbd-grid">
+    <kbd>j</kbd><span>Next item</span>
+    <kbd>k</kbd><span>Previous item</span>
+    <kbd>Enter</kbd><span>Open details &amp; notes panel</span>
+    <kbd>x</kbd><span>Toggle done / cycle status</span>
+    <kbd>s</kbd><span>Star / unstar focused item</span>
+    <kbd>n</kbd><span>Open panel and focus note</span>
+    <kbd>/</kbd><span>Jump to search</span>
+    <kbd>Esc</kbd><span>Close panel or modal</span>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="primary" id="keysClose">Close</button>
+  </div>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -547,22 +1161,82 @@ Rotate keys,Mei</pre>
 const $ = id => document.getElementById(id);
 const DONE_COL = '__tickr_completed__';
 const IMP_COL = '__tickr_important__';
-const NOTE_COL = '__tickr_note__'; // hidden column: never shown, filtered, sorted or searched
+const NOTE_COL = '__tickr_note__';
+const ADDED_COL = '__tickr_added__';
+const HIDDEN_COL = '__tickr_hidden__';
+const STATUS_COL = '__tickr_status__';
 const hasFS = 'showOpenFilePicker' in window;
 
-let handle = null, fileName = '', delim = ',', eol = '\n';
-let header = [], rows = [], doneIdx = -1, impIdx = -1, noteIdx = -1, addedIdx = -1, hideIdx = -1;
-const ADDED_COL = '__tickr_added__';   // '1' = added in Tickr, so it can be edited and deleted
-const HIDDEN_COL = '__tickr_hidden__'; // '1' = hidden from the normal list
-// like the note column, these are only created when first needed
+const SAMPLES = {
+  prep: {
+    name: 'blind-75.csv',
+    defaultMode: 'custom',
+    defaultStages: ['To learn', 'Revisit', 'Mastered'],
+    text: [
+      'Problem,Difficulty,Pattern,Complexity,Link',
+      'Two Sum,Easy,Hash Map,O(n) time / O(n) space,https://leetcode.com/problems/two-sum/',
+      'Best Time to Buy and Sell Stock,Easy,Sliding Window,O(n) time / O(1) space,https://leetcode.com/problems/best-time-to-buy-and-sell-stock/',
+      'Contains Duplicate,Easy,Hash Set,O(n) time / O(n) space,https://leetcode.com/problems/contains-duplicate/',
+      'Product of Array Except Self,Medium,Prefix & Suffix,O(n) time / O(1) space,https://leetcode.com/problems/product-of-array-except-self/',
+      'Maximum Subarray,Medium,Kadane Algorithm,O(n) time / O(1) space,https://leetcode.com/problems/maximum-subarray/',
+      'Container With Most Water,Medium,Two Pointers,O(n) time / O(1) space,https://leetcode.com/problems/container-with-most-water/',
+      'Longest Substring Without Repeating Characters,Medium,Sliding Window,O(n) time / O(min(n,m)) space,https://leetcode.com/problems/longest-substring-without-repeating-characters/',
+      'Number of Islands,Medium,Graph DFS / BFS,O(m*n) time / O(m*n) space,https://leetcode.com/problems/number-of-islands/',
+      'Course Schedule,Medium,Topological Sort,O(V+E) time / O(V+E) space,https://leetcode.com/problems/course-schedule/',
+      'Merge K Sorted Lists,Hard,Min Heap,O(n log k) time / O(k) space,https://leetcode.com/problems/merge-k-sorted-lists/',
+      'Serialize and Deserialize Binary Tree,Hard,Tree BFS / Preorder,O(n) time / O(n) space,https://leetcode.com/problems/serialize-and-deserialize-binary-tree/',
+      'Find Median from Data Stream,Hard,Two Heaps,O(log n) add / O(1) find,https://leetcode.com/problems/find-median-from-data-stream/'
+    ].join('\n') + '\n'
+  },
+  qa: {
+    name: 'qa-release.csv',
+    defaultMode: 'review',
+    text: [
+      'Test Case,Area,Priority,Expected Result,Build',
+      'Sign in with Google SSO on Safari,Auth,High,Redirects to dashboard with active session cookie,v2.4.0-rc1',
+      'Export 5000-row report to CSV,Exports,High,Downloads valid UTF-8 CSV without freezing main thread,v2.4.0-rc1',
+      'Invite teammate with existing email,Teams,Medium,Shows inline notice instead of duplicate invite error,v2.4.0-rc1',
+      'Switch theme between Light and Dark,UI,Low,Updates immediately and persists across page reload,v2.4.0-rc1',
+      'Upload malformed CSV missing closing quote,Parser,High,Handles gracefully without crashing browser tab,v2.4.0-rc1',
+      'Revoke API token from Settings,Security,High,Subsequent API requests immediately return 401,v2.4.0-rc1',
+      'Filter table by two columns and paginate,Workspace,Medium,Resets to page 1 and preserves sort order,v2.4.0-rc1',
+      'Keyboard navigation through list items,Accessibility,Medium,Focus ring visible and Enter opens side sheet,v2.4.0-rc1'
+    ].join('\n') + '\n'
+  },
+  audit: {
+    name: 'access-audit.csv',
+    defaultMode: 'checklist',
+    text: [
+      'Task,Owner,System,Risk,Due Date',
+      'Rotate production database read-only credentials,Ana,PostgreSQL,High,2027-01-05',
+      'Verify MFA enabled for all GitHub org members,Raj,GitHub,High,2027-01-06',
+      'Remove departed contractor IAM roles,Mei,AWS IAM,High,2027-01-07',
+      'Test automated nightly backup restore in staging,Ana,S3 / RDS,Medium,2027-01-09',
+      'Review third-party OAuth apps with Drive access,Sam,Google Workspace,Medium,2027-01-10',
+      'Audit public S3 bucket policies across accounts,Mei,AWS S3,High,2027-01-12',
+      'Confirm SSL certificate auto-renewal alerts,Raj,Cloudflare,Low,2027-01-15',
+      'Archive unused staging API keys older than 90 days,Sam,Stripe,Medium,2027-01-16'
+    ].join('\n') + '\n'
+  }
+};
+
+let handle = null, fileName = '', fileSource = 'local', delim = ',', eol = '\n';
+let header = [], rows = [];
+let doneIdx = -1, impIdx = -1, noteIdx = -1, addedIdx = -1, hideIdx = -1, statusIdx = -1;
+let cfg = null;
+let showMode = 'all';
+let saving = Promise.resolve();
+let visibleItems = [];
+let focusedRow = null;
+let sheetRow = null, noteSaved = '';
+let previewState = { done: false, status: '' };
+let pendingSampleMeta = null;
+
 function ensureCol(name) {
   let i = header.findIndex(h => h.toLowerCase() === name);
   if (i < 0) { i = header.push(name) - 1; rows.forEach(r => r.splice(i, 0, '')); }
   return i;
 }
-let cfg = null;
-let showMode = 'all';
-let saving = Promise.resolve();
 
 // ---------- theme ----------
 function paintTheme() {
@@ -583,7 +1257,7 @@ function toast(msg, isErr) {
   const t = $('toast');
   t.textContent = msg; t.classList.toggle('err', !!isErr); t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), isErr ? 5000 : 1800);
+  toastTimer = setTimeout(() => t.classList.remove('show'), isErr ? 4600 : 1800);
 }
 
 // ---------- CSV ----------
@@ -626,7 +1300,21 @@ function serialize(withTickr = true, withAdded = true) {
   return [header, ...keep].map(r => cols.map(i => q(r[i])).join(delim)).join(eol) + eol;
 }
 
-function load(text, name) {
+function isRowDone(r) {
+  if (!cfg || cfg.mode === 'checklist') return r[doneIdx] === '1';
+  const st = statusIdx >= 0 ? (r[statusIdx] || '').trim() : '';
+  if (cfg.mode === 'review') return st === 'pass' || st === 'fail' || st === 'flag';
+  const stages = cfg.customStatuses || [];
+  return stages.length > 0 && st === stages[stages.length - 1];
+}
+
+function syncDoneFlag(r) {
+  if (!cfg || cfg.mode === 'checklist') return;
+  r[doneIdx] = isRowDone(r) ? '1' : '0';
+}
+
+function load(text, name, source = 'local', forceSetup = false) {
+  closeSheet(true);
   text = text.replace(/^\uFEFF/, '');
   eol = text.includes('\r\n') ? '\r\n' : '\n';
   delim = detectDelim(text);
@@ -634,16 +1322,16 @@ function load(text, name) {
   if (parsed.length < 1) return toast('That file looks empty.', true);
 
   header = parsed[0].map(h => h.trim());
-  // Tickr only reads and writes its own columns; the file's other columns are never taken over.
-  const column = name => {
-    const i = header.findIndex(h => h.toLowerCase() === name);
-    return i >= 0 ? i : header.push(name) - 1;
+  const col = nm => {
+    const i = header.findIndex(h => h.toLowerCase() === nm);
+    return i >= 0 ? i : header.push(nm) - 1;
   };
-  doneIdx = column(DONE_COL);
-  impIdx = column(IMP_COL);
+  doneIdx = col(DONE_COL);
+  impIdx = col(IMP_COL);
   noteIdx = header.findIndex(h => h.toLowerCase() === NOTE_COL);
   addedIdx = header.findIndex(h => h.toLowerCase() === ADDED_COL);
   hideIdx = header.findIndex(h => h.toLowerCase() === HIDDEN_COL);
+  statusIdx = header.findIndex(h => h.toLowerCase() === STATUS_COL);
 
   rows = parsed.slice(1).map(r => {
     const x = r.slice();
@@ -654,102 +1342,328 @@ function load(text, name) {
   });
 
   fileName = name;
+  fileSource = source;
+  focusedRow = null;
   $('fileName').textContent = name;
-  $('actions').hidden = false; $('drop').hidden = true;
   document.title = name + ' – Tickr';
   $('search').value = ''; showMode = 'all'; page = 0;
-  $('show').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === 'all'));
 
-  cfg = loadCfg();
-  cfg ? applyCfg() : openSetup();
-  save(true);
-  if (!handle && !hasFS) toast('Auto-save needs Chrome or Edge. Use Download CSV to keep changes.', true);
+  cfg = forceSetup ? null : loadCfg();
+  if (cfg) {
+    applyCfg();
+    save(true);
+  } else {
+    openSetup(false);
+  }
+  updateSyncPill();
+  if (!handle && !hasFS && source === 'local') {
+    toast('Auto-save needs Chrome or Edge. Use Download CSV to keep changes.', true);
+  }
 }
 
-// ---------- column setup ----------
+function goHome() {
+  closeSheet(true);
+  $('actions').hidden = true;
+  $('app').hidden = true;
+  $('setup').hidden = true;
+  $('topLine').hidden = true;
+  $('keysBtn').hidden = true;
+  $('drop').hidden = false;
+  document.title = 'Tickr – Turn any CSV into a checklist';
+  paintRecent().catch(() => {});
+  heroStartAuto();
+}
+$('logoBtn').onclick = () => { if ($('drop').hidden) goHome(); };
+
+function updateSyncPill(state = 'saved') {
+  const pill = $('syncPill'), txt = $('syncText');
+  pill.classList.remove('live', 'sample');
+  if (fileSource === 'sample') {
+    pill.classList.add('sample');
+    txt.textContent = 'Sample · Download to keep';
+  } else if (handle) {
+    pill.classList.add('live');
+    txt.textContent = state === 'saving' ? 'Saving…' : 'Saved to file';
+  } else {
+    txt.textContent = 'Local · Download to save';
+  }
+}
+
+// ---------- column & mode setup (Screen 2) ----------
 const cfgKey = () => 'csvtodo:cfg:' + header.filter(h => !/^__tickr_/i.test(h)).join('|');
+const dataCols = () => header.map((_, i) => i).filter(i => !/^__tickr_/i.test(header[i]));
+
 function loadCfg() {
   try {
     const c = JSON.parse(localStorage.getItem(cfgKey()));
-    if (c && c.main < header.length) return c;
+    if (c && c.main < header.length) {
+      c.mode = c.mode || 'checklist';
+      c.badge = c.badge ?? -1;
+      c.customStatuses = Array.isArray(c.customStatuses) && c.customStatuses.length >= 2
+        ? c.customStatuses : ['To learn', 'Revisit', 'Mastered'];
+      return c;
+    }
   } catch {}
   return null;
 }
-const dataCols = () => header.map((_, i) => i).filter(i => i !== doneIdx && i !== impIdx && i !== noteIdx && i !== addedIdx && i !== hideIdx);
 
-function openSetup() {
+function inferModeFromData() {
+  if (pendingSampleMeta?.defaultMode) return pendingSampleMeta.defaultMode;
+  if (statusIdx >= 0) {
+    const vals = [...new Set(rows.map(r => (r[statusIdx] || '').trim()).filter(Boolean))];
+    if (vals.length && vals.every(v => ['pass', 'fail', 'flag'].includes(v))) return 'review';
+    if (vals.length) return 'custom';
+  }
+  return 'checklist';
+}
+
+function getSetupMode() {
+  return $('modeGroup').querySelector('[aria-pressed="true"]')?.dataset.mode || 'checklist';
+}
+
+function parseCustomStages(raw) {
+  const list = raw.split(',').map(s => s.trim()).filter(Boolean);
+  const uniq = [...new Set(list)].slice(0, 5);
+  return uniq.length >= 2 ? uniq : ['To do', 'Done'];
+}
+
+function openSetup(fromWorkspace = true) {
+  closeSheet(true);
   const cols = dataCols();
   const guess = re => cols.find(i => re.test(header[i]));
+  const hasUrlInCol = i => rows.slice(0, 6).some(r => /^https?:\/\//i.test((r[i] || '').trim()));
   const prev = cfg || {};
-  const main = prev.main ?? guess(/^(title|name|task|item)$/i) ?? cols[0];
-  const link = prev.link ?? guess(/^(link|url|href)$/i) ?? -1;
+
+  const main = prev.main ?? guess(/^(title|name|task|item|problem|test case|check|subject)$/i) ?? cols[0];
+  const link = prev.link ?? guess(/^(link|url|href)$/i) ?? cols.find(i => i !== main && hasUrlInCol(i)) ?? -1;
+  const badge = prev.badge ?? cols.find(i => i !== main && i !== link && /^(difficulty|priority|owner|category|area|risk|team|tag|type)$/i.test(header[i])) ?? -1;
   const shown = prev.shown ?? cols.filter(i => i !== main && i !== link);
 
-  const opts = cols.map(i => `<option value="${i}">${esc(header[i])}</option>`).join('');
+  const opts = cols.map(i => `<option value="${i}">${esc(header[i] || `Column ${i + 1}`)}</option>`).join('');
   $('mainSel').innerHTML = opts; $('mainSel').value = main;
   $('linkSel').innerHTML = '<option value="-1">None</option>' + opts; $('linkSel').value = link;
+  $('badgeSel').innerHTML = '<option value="-1">None</option>' + opts; $('badgeSel').value = badge;
   $('shownChecks').innerHTML = cols.map(i =>
-    `<label><input type="checkbox" value="${i}" ${shown.includes(i) ? 'checked' : ''}>${esc(header[i])}</label>`
+    `<label><input type="checkbox" value="${i}" ${shown.includes(i) ? 'checked' : ''}>${esc(header[i] || `Column ${i + 1}`)}</label>`
   ).join('');
   hideMainCheck();
-  $('setup').hidden = false; $('app').hidden = true; $('topLine').hidden = true;
+
+  const mode = prev.mode || inferModeFromData();
+  const stages = prev.customStatuses
+    || pendingSampleMeta?.defaultStages
+    || (statusIdx >= 0 ? [...new Set(rows.map(r => (r[statusIdx] || '').trim()).filter(Boolean))].slice(0, 5) : null)
+    || ['To learn', 'Revisit', 'Mastered'];
+  $('customStages').value = (stages.length >= 2 ? stages : ['To learn', 'Revisit', 'Mastered']).join(', ');
+  setSetupMode(mode);
+
+  $('setupMeta').textContent = `${fileName} · ${rows.length} ${rows.length === 1 ? 'row' : 'rows'} · ${cols.length} ${cols.length === 1 ? 'column' : 'columns'}`;
+  $('setupCancelBtn').hidden = !fromWorkspace;
+  $('setupBackBtn').hidden = fromWorkspace;
+  $('applyBtn').textContent = fromWorkspace ? 'Save changes' : 'Open list';
+
+  previewState = { done: false, status: '' };
+  renderSetupPreview();
+
+  heroStopAuto();
+  $('drop').hidden = true;
+  $('actions').hidden = true;
+  $('app').hidden = true;
+  $('topLine').hidden = true;
+  $('keysBtn').hidden = true;
+  $('setup').hidden = false;
 }
 
-// the main text is always shown, so it is not offered as an extra column
-function hideMainCheck() {
-  $('shownChecks').querySelectorAll('input').forEach(c => { c.parentElement.hidden = c.value === $('mainSel').value; });
+function setSetupMode(mode) {
+  $('modeGroup').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+  $('customBox').hidden = mode !== 'custom';
+  previewState = { done: false, status: '' };
+  renderSetupPreview();
 }
-$('mainSel').addEventListener('change', hideMainCheck);
+
+function hideMainCheck() {
+  const m = $('mainSel').value;
+  $('shownChecks').querySelectorAll('input').forEach(c => { c.parentElement.hidden = c.value === m; });
+}
+
+function renderSetupPreview() {
+  const main = +$('mainSel').value;
+  const link = +$('linkSel').value;
+  const badge = +$('badgeSel').value;
+  const mode = getSetupMode();
+  const stages = parseCustomStages($('customStages').value);
+  const sampleRow = rows[0] || header.map((_, i) => `Sample ${i + 1}`);
+  const title = esc(sampleRow[main] || '(empty)');
+  const url = link >= 0 ? safeUrl(sampleRow[link]) : '';
+  const badgeVal = badge >= 0 && badge !== main ? (sampleRow[badge] || '').trim() : '';
+
+  let controlHtml = '';
+  if (mode === 'checklist') {
+    controlHtml = `<button type="button" class="tick" data-prev-tick aria-pressed="${previewState.done}" aria-label="Test toggle">
+      <svg viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="8"/><path d="M9 16.5l4.5 4.5L23 11.5"/></svg>
+    </button>`;
+  } else if (mode === 'review') {
+    controlHtml = `<div class="rev-group" role="group" aria-label="Test review control">
+      <button type="button" class="rev-btn" data-prev-rev="pass" data-v="pass" aria-pressed="${previewState.status === 'pass'}" title="Pass"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></button>
+      <button type="button" class="rev-btn" data-prev-rev="fail" data-v="fail" aria-pressed="${previewState.status === 'fail'}" title="Fail"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      <button type="button" class="rev-btn" data-prev-rev="flag" data-v="flag" aria-pressed="${previewState.status === 'flag'}" title="Flag"><svg viewBox="0 0 24 24"><path d="M5 3v18M5 4h11l-2 4 2 4H5"/></svg></button>
+    </div>`;
+  } else {
+    const label = previewState.status || 'Not started';
+    const idx = stages.indexOf(previewState.status);
+    const cls = idx === stages.length - 1 ? ' final' : (idx >= 0 ? ' mid' : '');
+    controlHtml = `<button type="button" class="stage-btn${cls}" data-prev-stage title="Click to cycle stage"><span class="stage-dot"></span><span>${esc(label)}</span></button>`;
+  }
+
+  const isDone = (mode === 'checklist' && previewState.done) || (mode === 'custom' && previewState.status === stages[stages.length - 1]);
+  $('setupPreview').innerHTML = `
+    ${controlHtml}
+    <span class="main" style="${isDone ? 'text-decoration:line-through;color:var(--muted)' : ''}">
+      <span class="main-text">${title}</span>
+      ${url ? `<span class="ext-link" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span>` : ''}
+    </span>
+    ${badgeVal ? `<span class="row-badge">${esc(badgeVal)}</span>` : ''}
+  `;
+}
+
+$('setupPreview').addEventListener('click', e => {
+  if (e.target.closest('[data-prev-tick]')) {
+    previewState.done = !previewState.done;
+    renderSetupPreview();
+  } else if (e.target.closest('[data-prev-rev]')) {
+    const v = e.target.closest('[data-prev-rev]').dataset.prevRev;
+    previewState.status = previewState.status === v ? '' : v;
+    renderSetupPreview();
+  } else if (e.target.closest('[data-prev-stage]')) {
+    const stages = parseCustomStages($('customStages').value);
+    const i = stages.indexOf(previewState.status);
+    previewState.status = i < 0 ? stages[0] : (i + 1 < stages.length ? stages[i + 1] : '');
+    renderSetupPreview();
+  }
+});
+
+$('mainSel').addEventListener('change', () => { hideMainCheck(); renderSetupPreview(); });
+$('linkSel').addEventListener('change', renderSetupPreview);
+$('badgeSel').addEventListener('change', renderSetupPreview);
+$('customStages').addEventListener('input', renderSetupPreview);
+$('modeGroup').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (b) setSetupMode(b.dataset.mode);
+});
+$('setupBackBtn').onclick = goHome;
+$('setupCancelBtn').onclick = () => {
+  $('setup').hidden = true;
+  $('actions').hidden = false;
+  $('app').hidden = false;
+  $('keysBtn').hidden = false;
+  paintTopLine();
+};
 
 function applyFromSetup() {
-  const main = +$('mainSel').value, link = +$('linkSel').value;
-  const shown = [...$('shownChecks').querySelectorAll('input:checked')]
-    .map(c => +c.value).filter(i => i !== main && i !== link);
-  cfg = { main, link, shown };
+  const main = +$('mainSel').value;
+  const link = +$('linkSel').value;
+  const badge = +$('badgeSel').value === main ? -1 : +$('badgeSel').value;
+  const shown = [...$('shownChecks').querySelectorAll('input:checked')].map(c => +c.value).filter(i => i !== main && i !== link);
+  const mode = getSetupMode();
+  const customStatuses = parseCustomStages($('customStages').value);
+  cfg = { main, link, badge, shown, view: shown.slice(), mode, customStatuses };
+  pendingSampleMeta = null;
   try { localStorage.setItem(cfgKey(), JSON.stringify(cfg)); } catch {}
+  showMode = 'all';
   applyCfg();
+  save(true);
 }
 
 function applyCfg() {
-  $('setup').hidden = true; $('app').hidden = false;
+  heroStopAuto();
+  $('setup').hidden = true;
+  $('drop').hidden = true;
+  $('actions').hidden = false;
+  $('app').hidden = false;
+  $('keysBtn').hidden = false;
+
+  const filterable = [...new Set([cfg.badge, ...cfg.shown].filter(i => i >= 0 && i !== cfg.main))];
   $('filterCol').innerHTML = '<option value="-1">Filter</option>' +
-    cfg.shown.map(i => `<option value="${i}">${esc(header[i])}</option>`).join('');
-  $('filterCol').hidden = cfg.shown.length === 0;
+    filterable.map(i => `<option value="${i}">${esc(header[i] || `Column ${i + 1}`)}</option>`).join('');
+  $('filterCol').hidden = filterable.length === 0;
   $('filterVal').hidden = true; $('filterVal').innerHTML = '';
+
   paintColList();
+  const sortable = [...new Set([cfg.main, ...filterable])];
   $('sort').innerHTML = '<option value="-1">Sort: file order</option>' +
-    [cfg.main, ...cfg.shown].flatMap(i => [`<option value="${i}:a">${esc(header[i])} ↑</option>`, `<option value="${i}:d">${esc(header[i])} ↓</option>`]).join('');
+    sortable.flatMap(i => [
+      `<option value="${i}:a">${esc(header[i] || `Column ${i + 1}`)} ↑</option>`,
+      `<option value="${i}:d">${esc(header[i] || `Column ${i + 1}`)} ↓</option>`
+    ]).join('');
+
   paintPlaceholders();
+  buildTabs();
   render();
 }
 
-// ---------- save ----------
+function buildTabs() {
+  const starSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+  const eyeSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>';
+  let tabs = [];
+  if (cfg.mode === 'checklist') {
+    tabs = [
+      { v: 'all', label: 'All' },
+      { v: 'todo', label: 'To do' },
+      { v: 'done', label: 'Done' }
+    ];
+  } else if (cfg.mode === 'review') {
+    tabs = [
+      { v: 'all', label: 'All' },
+      { v: 'unreviewed', label: 'Unreviewed' },
+      { v: 'pass', label: 'Pass' },
+      { v: 'fail', label: 'Fail' },
+      { v: 'flag', label: 'Flag' }
+    ];
+  } else {
+    tabs = [
+      { v: 'all', label: 'All' },
+      { v: 'unstarted', label: 'Not started' },
+      ...cfg.customStatuses.map((s, idx) => ({ v: 'stage:' + idx, label: s }))
+    ];
+  }
+  tabs.push({ v: 'imp', label: 'Starred', icon: starSvg });
+  tabs.push({ v: 'hidden', label: 'Hidden', icon: eyeSvg });
+
+  if (!tabs.some(t => t.v === showMode)) showMode = 'all';
+  $('show').innerHTML = tabs.map(t =>
+    `<button type="button" data-v="${esc(t.v)}" aria-pressed="${t.v === showMode}">${t.icon || ''}${esc(t.label)}<span class="tab-cnt" data-cnt="${esc(t.v)}"></span></button>`
+  ).join('');
+}
+
+// ---------- save & recent ----------
 async function save(silent) {
   const text = serialize();
   remember(text);
-  try { localStorage.setItem('csvtodo:backup', JSON.stringify({ name: fileName, text })); } catch {}
+  try { localStorage.setItem('csvtodo:backup', JSON.stringify({ name: fileName, text, source: fileSource })); } catch {}
   if (!handle) return;
+  updateSyncPill('saving');
   saving = saving.then(async () => {
     try {
       const w = await handle.createWritable();
       await w.write(text); await w.close();
+      updateSyncPill('saved');
       if (!silent) toast('Saved');
-    } catch (e) { toast('Could not save: ' + e.message, true); }
+    } catch (e) {
+      updateSyncPill('saved');
+      toast('Could not save: ' + e.message, true);
+    }
   });
   return saving;
 }
 
-// ---------- file access ----------
 async function useHandle(h) {
   if (!isCsv(h.name)) return;
   if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return toast('Write permission was denied.', true);
   handle = h;
   try { await idbSet('handle', h); } catch {}
   const f = await h.getFile();
-  load(await f.text(), f.name);
+  pendingSampleMeta = null;
+  load(await f.text(), f.name, 'local');
 }
 
-// only .csv files can be opened, whether picked, dropped or resumed
 function isCsv(name) {
   if (/\.csv$/i.test(name)) return true;
   toast('Please choose a .csv file.', true);
@@ -759,43 +1673,42 @@ function isCsv(name) {
 async function openPicker() {
   if (hasFS) {
     try {
-      // no type filter: the system dialog can grey out real .csv files. isCsv() checks the name instead.
       const [h] = await showOpenFilePicker();
       await useHandle(h);
     } catch (e) { if (e.name !== 'AbortError') toast(e.message, true); }
   } else {
     const inp = document.createElement('input');
-    inp.type = 'file';
-    inp.accept = '.csv,text/csv';
+    inp.type = 'file'; inp.accept = '.csv,text/csv';
     inp.onchange = async () => {
       const f = inp.files[0]; if (!f || !isCsv(f.name)) return;
-      handle = null; load(await f.text(), f.name);
+      handle = null; pendingSampleMeta = null;
+      load(await f.text(), f.name, 'local');
     };
     inp.click();
   }
 }
 
-// ---------- recent files ----------
-// With direct file access only the handle is kept; other browsers keep a copy of the contents.
-let recentQueue = Promise.resolve(); // one update at a time, so quick changes can't overwrite each other
-const isSameRecent = async (e, h, name) => h ? !!e.handle && await h.isSameEntry(e.handle) : !e.handle && e.name === name;
+let recentQueue = Promise.resolve();
+const isSameRecent = async (e, h, name, src) => h ? !!e.handle && await h.isSameEntry(e.handle) : !e.handle && e.name === name && (e.source || 'local') === src;
 
 function remember(text) {
-  const h = handle, name = fileName;
+  const h = handle, name = fileName, src = fileSource;
   const counted = rows.filter(r => r[hideIdx] !== '1');
-  const entry = { name, handle: h, text: h ? null : text, total: counted.length, done: counted.filter(r => r[doneIdx] === '1').length };
+  const done = counted.filter(r => isRowDone(r)).length;
+  const entry = { name, source: src, handle: h, text: h ? null : text, total: counted.length, done };
   recentQueue = recentQueue.then(async () => {
     const list = await idbGet('recent') || [];
     const others = [];
-    for (const e of list) if (!await isSameRecent(e, h, name)) others.push(e);
+    for (const e of list) if (!await isSameRecent(e, h, name, src)) others.push(e);
     await idbSet('recent', [entry, ...others].slice(0, 5));
   }).catch(() => {});
 }
 
 async function openRecent(e) {
   try {
+    pendingSampleMeta = null;
     if (e.handle) await useHandle(e.handle);
-    else { handle = null; load(e.text, e.name); }
+    else { handle = null; load(e.text, e.name, e.source || 'local'); }
   } catch (err) {
     toast(err.name === 'NotFoundError' ? 'That file has moved or been deleted.' : err.message, true);
   }
@@ -803,16 +1716,20 @@ async function openRecent(e) {
 
 async function paintRecent() {
   let list = await idbGet('recent');
-  if (!list) { // carry over the single file remembered by the earlier version
+  if (!list) {
     const h = hasFS && await idbGet('handle');
-    list = h ? [{ name: h.name, handle: h }] : [];
+    list = h ? [{ name: h.name, source: 'local', handle: h }] : [];
   }
   $('recent').hidden = !list.length;
   $('recentList').replaceChildren(...list.map((e, i) => {
     const row = document.createElement('div');
     row.className = 'recent-row';
-    row.innerHTML = `<button class="recent-open"><span>${esc(e.name)}</span><span>${e.total === undefined ? '' : `${e.done} of ${e.total} done`} ›</span></button>
-      <button class="recent-remove" aria-label="Remove ${esc(e.name)} from recent" title="Remove from recent">×</button>`;
+    const srcLabel = e.source === 'sample' ? 'Sample' : 'Local';
+    row.innerHTML = `<button type="button" class="recent-open">
+      <span class="recent-name"><span>${esc(e.name)}</span><span class="src-pill">${srcLabel}</span></span>
+      <span class="recent-meta">${e.total === undefined ? '' : `${e.done} of ${e.total} done`} &rsaquo;</span>
+    </button>
+    <button type="button" class="recent-remove" aria-label="Remove ${esc(e.name)} from recent" title="Remove from recent">&times;</button>`;
     row.querySelector('.recent-open').onclick = () => openRecent(e);
     row.querySelector('.recent-remove').onclick = async () => {
       list.splice(i, 1);
@@ -830,7 +1747,6 @@ function download(kind) {
   const withTickr = kind === 'tickr';
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([serialize(withTickr, kind !== 'original')], { type: 'text/csv' }));
-  // drop an existing _tickr ending so it is never doubled
   const name = (fileName || 'todo.csv').replace(/(_tickr|_with_added)(?=(\.[^.]*)?$)/i, '');
   const suffix = { original: '', all: '_with_added', tickr: '_tickr' }[kind];
   a.download = name.replace(/(\.[^.]*)?$/, suffix + '$1'); a.click();
@@ -847,7 +1763,7 @@ function idb() {
 async function idbSet(k, v) { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
 async function idbGet(k) { const db = await idb(); return new Promise((res, rej) => { const r = db.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
 
-// ---------- render ----------
+// ---------- render workspace ----------
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeUrl = u => /^https?:\/\//i.test((u || '').trim()) ? u.trim() : '';
 const isNum = s => s !== '' && !isNaN(parseFloat(String(s).replace(/[%,$\s]/g, '')));
@@ -860,6 +1776,7 @@ function cmp(a, b) {
 function paintPlaceholders() {
   for (const [id, heading, clear] of [['filterCol', 'Filter', 'Clear filter'], ['sort', 'Sort', 'Clear sort']]) {
     const sel = $(id), first = sel.options[0], on = sel.value !== '-1';
+    if (!first) continue;
     first.textContent = on ? clear : heading;
     first.hidden = !on;
   }
@@ -869,61 +1786,99 @@ function updateFilterVals() {
   const col = +$('filterCol').value;
   if (col < 0) { $('filterVal').hidden = true; $('filterVal').innerHTML = ''; return; }
   const vals = [...new Set(rows.map(r => r[col].trim()).filter(Boolean))].sort(cmp);
-  $('filterVal').innerHTML = '<option value="">All</option>' + vals.slice(0, 200).map(v => `<option>${esc(v)}</option>`).join('');
+  $('filterVal').innerHTML = '<option value="">All values</option>' + vals.slice(0, 200).map(v => `<option>${esc(v)}</option>`).join('');
   $('filterVal').hidden = false;
 }
 
-const openRows = new Set(); // expanded rows stay open when the list redraws
-
-// ---------- pages ----------
-let page = 0, pageKey = '', jumpTo = null; // jumpTo: a newly added row to bring into view
+let page = 0, pageKey = '', jumpTo = null;
 try { $('pageSize').value = localStorage.getItem('csvtodo:pageSize') || '10'; } catch {}
 if ($('pageSize').selectedIndex < 0) $('pageSize').value = '10';
 
 function emptyRow(searching) {
   if (searching) return '<li class="none">No items match.<button type="button" data-clear>Clear search and filter</button></li>';
-  const text = {
+  const map = {
     all: rows.length ? 'All items are hidden. Find them in the Hidden tab.' : 'No items yet. Use “+ Add item” to start.',
     todo: 'Nothing left to do.',
     done: 'Nothing done yet. Tick an item to see it here.',
-    imp: 'No starred items yet. Tap the star on a row.',
+    unreviewed: 'Every row has been reviewed.',
+    pass: 'No rows marked Pass yet.',
+    fail: 'No rows marked Fail yet.',
+    flag: 'No flagged rows yet.',
+    unstarted: 'Every row has a stage assigned.',
+    imp: 'No starred items yet. Click the star on any row.',
     hidden: 'No hidden items. Use ⋮ on a row to hide one.'
-  }[showMode];
-  return `<li class="none">${text}</li>`;
+  };
+  const msg = map[showMode] || 'No items in this stage yet.';
+  return `<li class="none">${msg}</li>`;
 }
 
 function paintTopLine() {
   const line = $('topLine');
   line.hidden = $('app').hidden || $('summary').getBoundingClientRect().bottom > document.querySelector('header').offsetHeight;
-  line.style.width = $('fill').style.width;
+  line.style.width = $('pct').textContent || '0%';
   line.classList.toggle('complete', $('summary').classList.contains('complete'));
 }
 addEventListener('scroll', paintTopLine, { passive: true });
+
+function rowControlHtml(r, i, title) {
+  if (cfg.mode === 'checklist') {
+    const done = r[doneIdx] === '1';
+    return `<button type="button" class="tick" data-done="${i}" aria-pressed="${done}" aria-label="Mark ${title} as ${done ? 'not completed' : 'completed'}" title="${done ? 'Mark as not completed' : 'Mark as completed'}">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8"/><path d="M9 16.5l4.5 4.5L23 11.5"/></svg>
+    </button>`;
+  }
+  const st = statusIdx >= 0 ? (r[statusIdx] || '').trim() : '';
+  if (cfg.mode === 'review') {
+    return `<div class="rev-group" role="group" aria-label="Review ${title}">
+      <button type="button" class="rev-btn" data-rev="${i}:pass" data-v="pass" aria-pressed="${st === 'pass'}" aria-label="Mark ${title} Pass" title="Pass"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></button>
+      <button type="button" class="rev-btn" data-rev="${i}:fail" data-v="fail" aria-pressed="${st === 'fail'}" aria-label="Mark ${title} Fail" title="Fail"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      <button type="button" class="rev-btn" data-rev="${i}:flag" data-v="flag" aria-pressed="${st === 'flag'}" aria-label="Flag ${title}" title="Flag"><svg viewBox="0 0 24 24"><path d="M5 3v18M5 4h11l-2 4 2 4H5"/></svg></button>
+    </div>`;
+  }
+  const stages = cfg.customStatuses;
+  const idx = stages.indexOf(st);
+  const label = idx >= 0 ? st : 'Not started';
+  const cls = idx === stages.length - 1 ? ' final' : (idx >= 0 ? ' mid' : '');
+  return `<button type="button" class="stage-btn${cls}" data-stage="${i}" title="Click to cycle stage"><span class="stage-dot"></span><span>${esc(label)}</span></button>`;
+}
 
 function render() {
   if (!cfg) return;
   const q = $('search').value.trim().toLowerCase();
   const fcol = +$('filterCol').value, fval = $('filterVal').value, so = $('sort').value;
-  const searchCols = [cfg.main, ...cfg.shown];
+  const searchCols = [...new Set([cfg.main, cfg.badge, ...cfg.shown].filter(c => c >= 0))];
 
   const items = rows.map((r, i) => ({ r, i })).filter(({ r }) => {
-    if (q && !searchCols.some(c => r[c].toLowerCase().includes(q))) return false;
+    if (q && !searchCols.some(c => (r[c] || '').toLowerCase().includes(q))) return false;
     if (fcol >= 0 && fval && r[fcol].trim() !== fval) return false;
     if ((r[hideIdx] === '1') !== (showMode === 'hidden')) return false;
     if (showMode === 'hidden') return true;
     if (showMode === 'imp') return r[impIdx] === '1';
-    const d = r[doneIdx] === '1';
-    return showMode === 'all' || (showMode === 'done' ? d : !d);
+    if (showMode === 'all') return true;
+
+    const st = statusIdx >= 0 ? (r[statusIdx] || '').trim() : '';
+    if (cfg.mode === 'checklist') {
+      const d = r[doneIdx] === '1';
+      return showMode === 'done' ? d : !d;
+    }
+    if (cfg.mode === 'review') {
+      if (showMode === 'unreviewed') return !['pass', 'fail', 'flag'].includes(st);
+      return st === showMode;
+    }
+    if (showMode === 'unstarted') return !cfg.customStatuses.includes(st);
+    if (showMode.startsWith('stage:')) return st === cfg.customStatuses[+showMode.split(':')[1]];
+    return true;
   });
 
   if (so !== '-1') {
     const [c, dir] = so.split(':');
     items.sort((a, b) => (dir === 'd' ? -1 : 1) * cmp(a.r[+c], b.r[+c]));
   }
+  visibleItems = items;
 
   const size = +$('pageSize').value || items.length || 1;
   const key = JSON.stringify([q, fcol, fval, so, showMode, size]);
-  if (key !== pageKey) { pageKey = key; page = 0; } // a new search, filter or sort starts at page 1
+  if (key !== pageKey) { pageKey = key; page = 0; }
   if (jumpTo) {
     const at = items.findIndex(x => x.r === jumpTo);
     if (at >= 0) page = Math.floor(at / size);
@@ -936,59 +1891,157 @@ function render() {
   $('prevPage').disabled = page === 0;
   $('nextPage').disabled = page >= pages - 1;
 
+  const eye = 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0';
+  const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+
   $('list').innerHTML = shownItems.map(({ r, i }) => {
-    const done = r[doneIdx] === '1';
+    const done = cfg.mode !== 'review' && isRowDone(r);
     const url = cfg.link >= 0 ? safeUrl(r[cfg.link]) : '';
     const title = esc(r[cfg.main]);
-    const cols = viewCols().filter(c => r[c].trim() !== '');
-    const open = openRows.has(r);
-    const expand = cols.length ? `<button type="button" class="expand" aria-expanded="${open}" aria-label="Details for ${title}" title="Details"></button>` : '';
-    const more = cols.length ? `<dl class="more" ${open ? '' : 'hidden'}>${cols.map(c => `<dt>${esc(header[c])}</dt><dd>${esc(r[c])}</dd>`).join('')}</dl>` : '';
+    const badgeVal = cfg.badge >= 0 && cfg.badge !== cfg.main ? (r[cfg.badge] || '').trim() : '';
     const imp = r[impIdx] === '1';
     const hidden = r[hideIdx] === '1';
-    const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-    const act = (attr, label, d) => `<button type="button" class="mi" ${attr}="${i}" aria-label="${label} ${title}">${icon(d)}${label}</button>`;
-    const eye = 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0';
-    const actions = (r[addedIdx] === '1' ? act('data-edit', 'Edit', 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4') : '')
-      + act('data-hide', hidden ? 'Unhide' : 'Hide', hidden ? eye : eye + 'M3 3l18 18');
     const note = noteIdx >= 0 && (r[noteIdx] || '').trim() !== '';
-    return `<li class="${done ? 'done' : ''}${cols.length ? ' has-more' : ''}" data-row="${i}">
-      <button class="tick" data-done="${i}" aria-pressed="${done}" aria-label="Mark ${title} as ${done ? 'not completed' : 'completed'}" title="${done ? 'Mark as not completed' : 'Mark as completed'}">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8"/><path d="M9 16.5l4.5 4.5L23 11.5"/></svg>
-      </button>
-      <button class="imp" data-star="${i}" aria-pressed="${imp}" aria-label="${imp ? 'Unmark' : 'Mark'} ${title} as important" title="${imp ? 'Remove from important' : 'Mark as important'}">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
-      </button>
-      <span class="main">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${title}</a>` : title}</span>
-      <button class="note${note ? ' has' : ''}" data-note="${i}" aria-label="${note ? 'Open' : 'Add'} note for ${title}" title="${note ? 'Open note' : 'Add note'}">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="page" d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>
-      </button>
-      <div class="row-menu">
-        <button type="button" class="kebab" aria-expanded="false" aria-label="More actions for ${title}" title="More">&#8942;</button>
-        <div class="pop" hidden>${actions}</div>
+    const active = r === sheetRow || r === focusedRow;
+    const act = (attr, label, d) => `<button type="button" class="mi" ${attr}="${i}" aria-label="${label} ${title}">${icon(d)}${label}</button>`;
+    const menuItems = (r[addedIdx] === '1' ? act('data-edit', 'Edit', 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4') : '')
+      + act('data-hide', hidden ? 'Unhide' : 'Hide', hidden ? eye : eye + 'M3 3l18 18');
+
+    return `<li class="${done ? 'done' : ''}${active ? ' active' : ''}" data-row="${i}">
+      ${rowControlHtml(r, i, title)}
+      <span class="main">
+        <span class="main-text">${title}</span>
+        ${url ? `<a class="ext-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="Open link for ${title}" title="Open link"><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>` : ''}
+      </span>
+      ${badgeVal ? `<span class="row-badge" title="${esc(badgeVal)}">${esc(badgeVal)}</span>` : ''}
+      <div class="row-acts">
+        <button type="button" class="imp" data-star="${i}" aria-pressed="${imp}" aria-label="${imp ? 'Unstar' : 'Star'} ${title}" title="${imp ? 'Remove star' : 'Star'}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+        </button>
+        <button type="button" class="note${note ? ' has' : ''}" data-note="${i}" aria-label="${note ? 'Open' : 'Add'} note for ${title}" title="${note ? 'Open note' : 'Add note'}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="page" d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>
+        </button>
+        <div class="row-menu">
+          <button type="button" class="kebab" aria-expanded="false" aria-label="More actions for ${title}" title="More">&#8942;</button>
+          <div class="pop" hidden>${menuItems}</div>
+        </div>
       </div>
-      ${expand || (viewCols().length ? '<button class="expand" style="visibility:hidden" tabindex="-1" aria-hidden="true"></button>' : '')}
-      ${more}
     </li>`;
   }).join('') || emptyRow(q || (fcol >= 0 && fval));
 
-  const counted = rows.filter(r => r[hideIdx] !== '1'); // hidden items don't count
-  const done = counted.filter(r => r[doneIdx] === '1').length;
-  const pct = counted.length ? Math.round(done / counted.length * 100) : 0;
+  renderSummaryAndTabs();
+  if (sheetRow && $('sheet').classList.contains('open')) paintSheetMeta();
+}
+
+function renderSummaryAndTabs() {
+  const counted = rows.filter(r => r[hideIdx] !== '1');
+  const total = counted.length;
   const starred = counted.filter(r => r[impIdx] === '1').length;
-  const hiddenN = rows.length - counted.length;
-  $('impCount').textContent = starred ? `(${starred})` : '';
-  $('hiddenCount').textContent = hiddenN ? `(${hiddenN})` : '';
-  $('progText').textContent = `${done} of ${counted.length} done`;
-  $('pct').textContent = pct + '%';
-  $('summary').classList.toggle('complete', counted.length > 0 && done === counted.length);
-  $('fill').style.width = pct + '%';
-  $('bar').setAttribute('aria-valuenow', pct);
+  const hiddenN = rows.length - total;
+
+  const setCnt = (v, n) => {
+    const el = $('show').querySelector(`[data-cnt="${CSS.escape(v)}"]`);
+    if (el) el.textContent = n ? ` (${n})` : '';
+  };
+  setCnt('imp', starred);
+  setCnt('hidden', hiddenN);
+
+  const fill = $('fill'), fillErr = $('fillErr'), fillWarn = $('fillWarn'), brk = $('breakdown');
+  fill.classList.remove('ok');
+
+  if (cfg.mode === 'review') {
+    const pass = counted.filter(r => statusIdx >= 0 && r[statusIdx] === 'pass').length;
+    const fail = counted.filter(r => statusIdx >= 0 && r[statusIdx] === 'fail').length;
+    const flag = counted.filter(r => statusIdx >= 0 && r[statusIdx] === 'flag').length;
+    const reviewed = pass + fail + flag;
+    const pct = total ? Math.round(reviewed / total * 100) : 0;
+
+    setCnt('pass', pass); setCnt('fail', fail); setCnt('flag', flag);
+    setCnt('unreviewed', total - reviewed);
+
+    $('progText').textContent = `${reviewed} of ${total} reviewed`;
+    $('pct').textContent = pct + '%';
+    brk.hidden = reviewed === 0;
+    brk.innerHTML = `<span class="b-pass">${pass} Pass</span> · <span class="b-fail">${fail} Fail</span> · <span class="b-flag">${flag} Flag</span>`;
+
+    fill.classList.add('ok');
+    fill.style.width = (total ? pass / total * 100 : 0) + '%';
+    fillErr.hidden = false; fillErr.style.width = (total ? fail / total * 100 : 0) + '%';
+    fillWarn.hidden = false; fillWarn.style.width = (total ? flag / total * 100 : 0) + '%';
+    $('summary').classList.toggle('complete', total > 0 && reviewed === total);
+    $('bar').setAttribute('aria-valuenow', pct);
+  } else {
+    fillErr.hidden = true; fillWarn.hidden = true; brk.hidden = true;
+    const done = counted.filter(r => isRowDone(r)).length;
+    const pct = total ? Math.round(done / total * 100) : 0;
+
+    if (cfg.mode === 'custom') {
+      let assigned = 0;
+      cfg.customStatuses.forEach((s, idx) => {
+        const c = counted.filter(r => statusIdx >= 0 && r[statusIdx] === s).length;
+        assigned += c;
+        setCnt('stage:' + idx, c);
+      });
+      setCnt('unstarted', total - assigned);
+      const lastLabel = cfg.customStatuses[cfg.customStatuses.length - 1].toLowerCase();
+      $('progText').textContent = `${done} of ${total} ${lastLabel}`;
+    } else {
+      $('progText').textContent = `${done} of ${total} done`;
+    }
+    $('pct').textContent = pct + '%';
+    fill.style.width = pct + '%';
+    $('summary').classList.toggle('complete', total > 0 && done === total);
+    $('bar').setAttribute('aria-valuenow', pct);
+  }
   paintTopLine();
 }
 
+// ---------- row status actions ----------
+function toggleRowChecklist(row) {
+  row[doneIdx] = row[doneIdx] === '1' ? '0' : '1';
+  render();
+  if (row[doneIdx] === '1' && $('summary').classList.contains('complete')) toast('🎉 List complete');
+  save();
+}
+
+function setRowReview(row, val) {
+  statusIdx = ensureCol(STATUS_COL);
+  row[statusIdx] = row[statusIdx] === val ? '' : val;
+  syncDoneFlag(row);
+  render();
+  if ($('summary').classList.contains('complete')) toast('🎉 All rows reviewed');
+  save();
+}
+
+function setRowCustomStage(row, val) {
+  statusIdx = ensureCol(STATUS_COL);
+  row[statusIdx] = val;
+  syncDoneFlag(row);
+  render();
+  if (isRowDone(row) && $('summary').classList.contains('complete')) toast('🎉 List complete');
+  save();
+}
+
+function cycleRowStatus(row) {
+  if (cfg.mode === 'checklist') return toggleRowChecklist(row);
+  if (cfg.mode === 'review') {
+    const order = ['', 'pass', 'fail', 'flag'];
+    const cur = statusIdx >= 0 ? (row[statusIdx] || '') : '';
+    const next = order[(order.indexOf(cur) + 1) % order.length];
+    statusIdx = ensureCol(STATUS_COL);
+    row[statusIdx] = next;
+    syncDoneFlag(row);
+    render(); save();
+    return;
+  }
+  const stages = cfg.customStatuses;
+  const cur = statusIdx >= 0 ? (row[statusIdx] || '') : '';
+  const idx = stages.indexOf(cur);
+  const next = idx < 0 ? stages[0] : (idx + 1 < stages.length ? stages[idx + 1] : '');
+  setRowCustomStage(row, next);
+}
+
 // ---------- markdown ----------
-// Raw HTML is always escaped; only http(s) and mailto links become clickable.
 function mdInline(s) {
   const kept = [];
   const keep = html => `\u0000${kept.push(html) - 1}\u0000`;
@@ -1061,63 +2114,218 @@ function markdown(src) {
   return out;
 }
 
-// ---------- notes ----------
-const noteDlg = $('noteDlg'), noteText = $('noteText');
-let noteRow = null, noteSaved = '';
-
+// ---------- unified slide-over side sheet ----------
 function noteView(v) {
   const edit = v === 'edit';
-  noteText.hidden = !edit; $('notePreview').hidden = edit;
-  if (!edit) $('notePreview').innerHTML = markdown(noteText.value) || '<p class="empty">Nothing to preview yet.</p>';
+  $('noteText').hidden = !edit;
+  $('notePreview').hidden = edit;
+  if (!edit) $('notePreview').innerHTML = markdown($('noteText').value) || '<p class="empty">No note yet. Switch to Edit to write one.</p>';
   $('noteTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
 }
 
-function openNote(r) {
-  noteRow = r;
-  noteSaved = noteIdx >= 0 ? r[noteIdx] || '' : '';
-  noteText.value = noteSaved;
-  $('noteTitle').textContent = r[cfg.main];
-  noteDlg.append($('toast')); // keeps toasts visible above the modal
-  noteDlg.showModal();
-  noteView(noteSaved.trim() ? 'preview' : 'edit');
-  if (!noteText.hidden) noteText.focus();
+function setNoteStatus(text) {
+  $('noteState').textContent = text;
+  $('noteModalState').textContent = text;
 }
 
-function saveNote() {
-  const value = noteText.value.trim() ? noteText.value : '';
-  if (value !== noteSaved) {
-    if (noteIdx < 0) { // the column is only created with the first note
-      noteIdx = header.push(NOTE_COL) - 1;
-      rows.forEach(r => r.splice(noteIdx, 0, ''));
-    }
-    noteRow[noteIdx] = noteSaved = value;
-    noteText.value = value;
-    render(); save();
-    if (!handle) toast('Note kept. Use Download CSV to save it to a file.');
+function flushNote(silent = false) {
+  if (!sheetRow) return;
+  const val = $('noteText').value.trim() ? $('noteText').value : '';
+  if (val !== noteSaved) {
+    if (noteIdx < 0) noteIdx = ensureCol(NOTE_COL);
+    sheetRow[noteIdx] = noteSaved = val;
+    $('noteText').value = val;
+    $('noteModalText').value = val;
+    setNoteStatus('Saved');
+    render();
+    save(silent);
+    if (!silent && !handle) toast('Note kept. Use Download CSV to save it to a file.');
   }
-  noteView('preview');
 }
 
-function closeNote() {
-  if (noteText.value !== noteSaved && (noteText.value.trim() || noteSaved) && !confirm('Discard unsaved changes to this note?')) return;
-  noteDlg.close();
+function openSheet(row, focusNote = false) {
+  if (sheetRow && sheetRow !== row) flushNote(true);
+  sheetRow = row;
+  focusedRow = row;
+  noteSaved = noteIdx >= 0 ? row[noteIdx] || '' : '';
+  $('noteText').value = noteSaved;
+  $('noteState').textContent = 'Ctrl/Cmd + Enter to save';
+
+  paintSheetMeta();
+  noteView(focusNote || !noteSaved.trim() ? 'edit' : 'preview');
+
+  $('sheetBackdrop').classList.add('open');
+  $('sheet').classList.add('open');
+  $('sheet').setAttribute('aria-hidden', 'false');
+  render();
+  if (focusNote) setTimeout(() => $('noteText').focus(), 60);
 }
 
+function paintSheetMeta() {
+  if (!sheetRow || !cfg) return;
+  const idx = visibleItems.findIndex(x => x.r === sheetRow);
+  $('sheetPos').textContent = idx >= 0 ? `Item ${idx + 1} of ${visibleItems.length}` : 'Item details';
+  $('sheetPrev').disabled = idx <= 0;
+  $('sheetNext').disabled = idx < 0 || idx >= visibleItems.length - 1;
+  $('sheetStar').setAttribute('aria-pressed', sheetRow[impIdx] === '1');
+  $('sheetTitle').textContent = sheetRow[cfg.main] || '(untitled)';
+
+  const url = cfg.link >= 0 ? safeUrl(sheetRow[cfg.link]) : '';
+  $('sheetLink').hidden = !url;
+  if (url) $('sheetLink').href = url;
+
+  const bar = $('sheetStatus');
+  if (cfg.mode === 'checklist') {
+    const done = sheetRow[doneIdx] === '1';
+    bar.innerHTML = `<button type="button" class="sheet-status-btn" data-sh-done="0" aria-pressed="${!done}">To do</button>
+      <button type="button" class="sheet-status-btn s-pass" data-sh-done="1" aria-pressed="${done}">Done</button>`;
+  } else if (cfg.mode === 'review') {
+    const st = statusIdx >= 0 ? (sheetRow[statusIdx] || '') : '';
+    bar.innerHTML = `
+      <button type="button" class="sheet-status-btn s-pass" data-sh-rev="pass" aria-pressed="${st === 'pass'}">Pass</button>
+      <button type="button" class="sheet-status-btn s-fail" data-sh-rev="fail" aria-pressed="${st === 'fail'}">Fail</button>
+      <button type="button" class="sheet-status-btn s-flag" data-sh-rev="flag" aria-pressed="${st === 'flag'}">Flag</button>`;
+  } else {
+    const st = statusIdx >= 0 ? (sheetRow[statusIdx] || '') : '';
+    bar.innerHTML = `<button type="button" class="sheet-status-btn" data-sh-stage="" aria-pressed="${!cfg.customStatuses.includes(st)}">Not started</button>`
+      + cfg.customStatuses.map((s, i) =>
+        `<button type="button" class="sheet-status-btn${i === cfg.customStatuses.length - 1 ? ' s-pass' : ''}" data-sh-stage="${esc(s)}" aria-pressed="${st === s}">${esc(s)}</button>`
+      ).join('');
+  }
+
+  const cols = viewCols().filter(c => (sheetRow[c] || '').trim() !== '');
+  $('sheetEditBtn').hidden = sheetRow[addedIdx] !== '1';
+  $('sheetFields').hidden = !cols.length;
+  $('sheetEmptyFields').hidden = cols.length > 0;
+  $('sheetFields').innerHTML = cols.map(c => {
+    const v = sheetRow[c];
+    const u = safeUrl(v);
+    const valHtml = u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>` : esc(v);
+    return `<dt>${esc(colName(c))}</dt><dd>${valHtml}</dd>`;
+  }).join('');
+}
+
+function closeSheet(silent = false) {
+  if ($('noteModal').open) $('noteModal').close();
+  if (!$('sheet').classList.contains('open')) return;
+  flushNote(silent);
+  sheetRow = null;
+  $('sheetBackdrop').classList.remove('open');
+  $('sheet').classList.remove('open');
+  $('sheet').setAttribute('aria-hidden', 'true');
+  render();
+}
+
+function stepSheet(delta) {
+  if (!sheetRow) return;
+  const idx = visibleItems.findIndex(x => x.r === sheetRow);
+  const next = visibleItems[idx + delta];
+  if (next) openSheet(next.r, false);
+}
+
+$('sheetBackdrop').onclick = () => closeSheet(false);
+$('sheetClose').onclick = () => closeSheet(false);
+$('sheetPrev').onclick = () => stepSheet(-1);
+$('sheetNext').onclick = () => stepSheet(1);
+$('sheetStar').onclick = () => {
+  if (!sheetRow) return;
+  sheetRow[impIdx] = sheetRow[impIdx] === '1' ? '0' : '1';
+  render(); save();
+};
+$('sheetEditBtn').onclick = () => { if (sheetRow) openAdd(sheetRow); };
+$('sheetStatus').onclick = e => {
+  if (!sheetRow) return;
+  const d = e.target.closest('[data-sh-done]');
+  if (d) {
+    sheetRow[doneIdx] = d.dataset.shDone;
+    render();
+    if (sheetRow[doneIdx] === '1' && $('summary').classList.contains('complete')) toast('🎉 List complete');
+    return save();
+  }
+  const rv = e.target.closest('[data-sh-rev]');
+  if (rv) return setRowReview(sheetRow, rv.dataset.shRev);
+  const st = e.target.closest('[data-sh-stage]');
+  if (st) return setRowCustomStage(sheetRow, st.dataset.shStage);
+};
 $('noteTabs').onclick = e => { const b = e.target.closest('button'); if (b) noteView(b.dataset.v); };
-$('noteSave').onclick = saveNote;
-$('noteClose').onclick = closeNote;
-noteDlg.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { e.preventDefault(); closeNote(); }
-  else if ((e.ctrlKey || e.metaKey) && (e.key === 'Enter' || e.key.toLowerCase() === 's')) { e.preventDefault(); saveNote(); }
+$('noteText').addEventListener('input', () => {
+  setNoteStatus($('noteText').value !== noteSaved ? 'Unsaved changes' : 'Saved');
 });
-noteDlg.addEventListener('close', () => document.body.append($('toast')));
+$('noteText').addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'Enter' || e.key.toLowerCase() === 's')) {
+    e.preventDefault(); flushNote(false); noteView('preview');
+  }
+});
+$('noteSave').onclick = () => { flushNote(false); noteView('preview'); };
 
-// ---------- add item ----------
+// ---------- expanded note modal ----------
+let noteModalMode = 'edit';
+function renderNoteModalPreview() {
+  $('noteModalPreview').innerHTML = markdown($('noteModalText').value) || '<p class="empty">No note yet. Switch to Edit to write one.</p>';
+}
+function noteModalView(v) {
+  if (v === 'split' && innerWidth <= 720) v = 'edit';
+  noteModalMode = v;
+  const showEdit = v === 'edit' || v === 'split';
+  const showPrev = v === 'preview' || v === 'split';
+  $('noteModalBody').classList.toggle('split', v === 'split');
+  $('noteModalText').hidden = !showEdit;
+  $('noteModalPreview').hidden = !showPrev;
+  if (showPrev) renderNoteModalPreview();
+  $('noteModalTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+  if (showEdit) $('noteModalText').focus();
+}
+function openNoteModal() {
+  if (!sheetRow) return;
+  const curTab = $('noteTabs').querySelector('[aria-pressed="true"]')?.dataset.v || 'edit';
+  $('noteModalTitle').textContent = sheetRow[cfg.main] || '(untitled)';
+  $('noteModalText').value = $('noteText').value;
+  setNoteStatus($('noteText').value !== noteSaved ? 'Unsaved changes' : 'Ctrl/Cmd + Enter to save');
+  $('noteModal').append($('toast'));
+  $('noteModal').showModal();
+  noteModalView(curTab);
+}
+$('noteExpandBtn').onclick = openNoteModal;
+$('noteModalTabs').onclick = e => { const b = e.target.closest('button'); if (b) noteModalView(b.dataset.v); };
+$('noteModalText').addEventListener('input', () => {
+  $('noteText').value = $('noteModalText').value;
+  setNoteStatus($('noteModalText').value !== noteSaved ? 'Unsaved changes' : 'Saved');
+  if (noteModalMode === 'split') renderNoteModalPreview();
+});
+$('noteModalText').addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'Enter' || e.key.toLowerCase() === 's')) {
+    e.preventDefault();
+    $('noteText').value = $('noteModalText').value;
+    flushNote(false);
+    if (noteModalMode === 'edit') noteModalView('preview');
+    else if (noteModalMode === 'split') renderNoteModalPreview();
+  }
+});
+$('noteModalSave').onclick = () => {
+  $('noteText').value = $('noteModalText').value;
+  flushNote(false);
+  if (noteModalMode === 'edit') noteModalView('preview');
+  else if (noteModalMode === 'split') renderNoteModalPreview();
+};
+$('noteModalClose').onclick = () => $('noteModal').close();
+$('noteModalDone').onclick = () => $('noteModal').close();
+$('noteModal').addEventListener('click', e => { if (e.target === $('noteModal')) $('noteModal').close(); });
+$('noteModal').addEventListener('close', () => {
+  document.body.append($('toast'));
+  if (sheetRow) {
+    $('noteText').value = $('noteModalText').value;
+    flushNote(false);
+    noteView(noteModalMode === 'preview' ? 'preview' : 'edit');
+  }
+});
+
+// ---------- add / edit item ----------
 const addDlg = $('addDlg');
 const reqKey = () => 'csvtodo:req:' + cfgKey();
-const addCols = () => dataCols().filter(i => !/^__tickr_/i.test(header[i]));
+const addCols = () => dataCols();
 const addInputs = () => [...$('addFields').querySelectorAll('input')];
 const colName = i => header[i] || `Column ${i + 1}`;
+let editRow = null;
 
 function paintRequired() {
   const req = +$('reqSel').value;
@@ -1129,8 +2337,6 @@ function paintRequired() {
   });
   $('addError').hidden = true;
 }
-
-let editRow = null; // the row being edited, or null when adding
 
 function openAdd(row = null) {
   editRow = row;
@@ -1171,7 +2377,6 @@ function addItem(e) {
   if (!editing) addedIdx = ensureCol(ADDED_COL);
   const row = editRow || header.map(() => '');
   addInputs().forEach(inp => {
-    // an untouched field keeps its original value, including any line breaks
     if (!editing || inp.value !== inp.defaultValue) row[+inp.dataset.col] = inp.value.trim();
   });
   if (!editing) {
@@ -1183,7 +2388,7 @@ function addItem(e) {
   addDlg.close();
   const val = $('filterVal').value;
   if (cfg) {
-    updateFilterVals(); // the new item may bring a new filter value
+    updateFilterVals();
     $('filterVal').value = val;
     if ($('filterVal').selectedIndex < 0) $('filterVal').value = '';
   }
@@ -1202,8 +2407,8 @@ $('addForm').onsubmit = addItem;
 $('addCancel').onclick = closeAdd;
 $('delBtn').onclick = () => {
   if (!confirm('Delete this item? This cannot be undone.')) return;
+  if (sheetRow === editRow) closeSheet(true);
   rows.splice(rows.indexOf(editRow), 1);
-  openRows.delete(editRow);
   addDlg.close();
   const val = $('filterVal').value;
   updateFilterVals();
@@ -1220,7 +2425,118 @@ $('addFields').oninput = e => {
 };
 addDlg.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closeAdd(); } });
 
-// ---------- events ----------
+// ---------- inspect CSV modal ----------
+function openInspect() {
+  $('inspectCols').innerHTML = header.map(h =>
+    `<span class="col-pill${/^__tickr_/i.test(h) ? ' tickr' : ''}">${esc(h)}</span>`
+  ).join('');
+  const lines = serialize(true, true).split(/\r?\n/);
+  const preview = lines.slice(0, 40).join('\n') + (lines.length > 40 ? `\n… (${lines.length - 40} more lines)` : '');
+  $('inspectRaw').textContent = preview;
+  $('inspectDlg').showModal();
+}
+$('inspectBtn').onclick = () => { openDownload(false); openInspect(); };
+$('inspectClose').onclick = () => $('inspectDlg').close();
+
+// ---------- coming soon modal (GitHub & Drive) ----------
+const SOON_COPY = {
+  github: {
+    title: 'GitHub Repo Sync · Coming soon',
+    desc: 'Keep your checklist CSV right inside any GitHub repository and use Tickr as a fast visual workspace on top of it—with zero vendor lock-in.',
+    bullets: [
+      '<strong>Open any CSV directly from a repo</strong> (checklists, QA suites, or team playbooks).',
+      '<strong>Commit progress straight back to your branch</strong> with a clean diff on <code>__tickr_*</code> columns.',
+      '<strong>Built for teams</strong> who want version history without moving files into a separate database.'
+    ]
+  },
+  drive: {
+    title: 'Google Drive Sync · Coming soon',
+    desc: 'Open CSVs stored in Google Drive and keep your checkmarks, review verdicts, and Markdown notes synced back to the same file.',
+    bullets: [
+      '<strong>Pick files straight from Drive</strong> across any browser—including Safari and Firefox.',
+      '<strong>Auto-save directly to your Drive file</strong> so progress follows you across devices.',
+      '<strong>Zero Tickr cloud database</strong>—your files stay inside your own Google Drive.'
+    ]
+  }
+};
+document.querySelectorAll('[data-soon]').forEach(btn => {
+  btn.onclick = () => {
+    const info = SOON_COPY[btn.dataset.soon];
+    $('soonTitle').textContent = info.title;
+    $('soonDesc').textContent = info.desc;
+    $('soonBullets').innerHTML = info.bullets.map(b => `<li>${b}</li>`).join('');
+    $('soonDlg').showModal();
+  };
+});
+$('soonClose').onclick = () => $('soonDlg').close();
+
+// ---------- sample CSV loaders ----------
+document.querySelectorAll('[data-sample]').forEach(btn => {
+  btn.onclick = () => {
+    const s = SAMPLES[btn.dataset.sample];
+    if (!s) return;
+    handle = null;
+    pendingSampleMeta = s;
+    load(s.text, s.name, 'sample', true);
+  };
+});
+
+// ---------- shortcuts modal & keyboard navigation ----------
+$('keysBtn').onclick = () => $('keysDlg').showModal();
+$('keysClose').onclick = () => $('keysDlg').close();
+
+document.addEventListener('keydown', e => {
+  if ($('app').hidden) return;
+  const tag = document.activeElement?.tagName;
+  const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  const modalOpen = addDlg.open || $('inspectDlg').open || $('soonDlg').open || $('keysDlg').open || $('noteModal').open;
+  if (modalOpen) return;
+
+  if (e.key === 'Escape') {
+    if ($('sheet').classList.contains('open')) { e.preventDefault(); closeSheet(false); }
+    return;
+  }
+  if (inField) return;
+
+  if (e.key === '/') { e.preventDefault(); $('search').focus(); return; }
+  if (e.key === '?') { e.preventDefault(); $('keysDlg').showModal(); return; }
+  if (!visibleItems.length) return;
+
+  const curIdx = visibleItems.findIndex(x => x.r === (sheetRow || focusedRow));
+  if (e.key === 'j' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    const next = visibleItems[Math.min(visibleItems.length - 1, curIdx + 1)];
+    if (next) {
+      focusedRow = next.r;
+      if ($('sheet').classList.contains('open')) openSheet(next.r, false);
+      else { jumpTo = next.r; render(); }
+    }
+  } else if (e.key === 'k' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const prev = visibleItems[Math.max(0, curIdx <= 0 ? 0 : curIdx - 1)];
+    if (prev) {
+      focusedRow = prev.r;
+      if ($('sheet').classList.contains('open')) openSheet(prev.r, false);
+      else { jumpTo = prev.r; render(); }
+    }
+  } else if (e.key === 'Enter' && focusedRow) {
+    e.preventDefault();
+    openSheet(focusedRow, false);
+  } else if (e.key === 'n' && (sheetRow || focusedRow)) {
+    e.preventDefault();
+    openSheet(sheetRow || focusedRow, true);
+  } else if (e.key === 'x' && (sheetRow || focusedRow)) {
+    e.preventDefault();
+    cycleRowStatus(sheetRow || focusedRow);
+  } else if (e.key === 's' && (sheetRow || focusedRow)) {
+    e.preventDefault();
+    const r = sheetRow || focusedRow;
+    r[impIdx] = r[impIdx] === '1' ? '0' : '1';
+    render(); save();
+  }
+});
+
+// ---------- list events ----------
 function closeMenus(except) {
   $('list').querySelectorAll('.pop:not([hidden])').forEach(p => {
     if (p === except) return;
@@ -1228,10 +2544,6 @@ function closeMenus(except) {
   });
 }
 document.addEventListener('pointerdown', e => closeMenus(e.target.closest('.row-menu')?.querySelector('.pop')));
-$('list').addEventListener('keydown', e => {
-  const m = e.target.closest('.row-menu');
-  if (e.key === 'Escape' && m) { closeMenus(); m.querySelector('.kebab').focus(); }
-});
 
 $('list').addEventListener('click', e => {
   if (e.target.closest('[data-clear]')) {
@@ -1247,43 +2559,49 @@ $('list').addEventListener('click', e => {
     return;
   }
   if (e.target.closest('.row-menu') && !e.target.closest('.mi')) return;
-  const n = e.target.closest('[data-note]');
-  if (n) return openNote(rows[+n.dataset.note]);
+  if (e.target.closest('a.ext-link')) return;
+
   const d = e.target.closest('[data-done]');
-  if (d) {
-    const row = rows[+d.dataset.done];
-    row[doneIdx] = row[doneIdx] === '1' ? '0' : '1';
-    render();
-    if (row[doneIdx] === '1' && $('summary').classList.contains('complete')) toast('🎉 List complete');
-    return save();
+  if (d) return toggleRowChecklist(rows[+d.dataset.done]);
+
+  const rv = e.target.closest('[data-rev]');
+  if (rv) {
+    const [idx, val] = rv.dataset.rev.split(':');
+    return setRowReview(rows[+idx], val);
   }
+
+  const st = e.target.closest('[data-stage]');
+  if (st) return cycleRowStatus(rows[+st.dataset.stage]);
+
+  const n = e.target.closest('[data-note]');
+  if (n) return openSheet(rows[+n.dataset.note], true);
+
   const ed = e.target.closest('[data-edit]');
-  if (ed) return openAdd(rows[+ed.dataset.edit]);
+  if (ed) { closeMenus(); return openAdd(rows[+ed.dataset.edit]); }
+
   const h = e.target.closest('[data-hide]');
   if (h) {
+    closeMenus();
     hideIdx = ensureCol(HIDDEN_COL);
     const row = rows[+h.dataset.hide];
     row[hideIdx] = row[hideIdx] === '1' ? '0' : '1';
+    if (sheetRow === row) closeSheet(true);
     render(); return save();
   }
-  const b = e.target.closest('[data-star]');
-  if (!b) {
-    // anywhere else on the row (not a link or the open details) shows or hides the details
-    const li = e.target.closest('li.has-more');
-    if (!li || e.target.closest('a, .more')) return;
-    const row = rows[+li.dataset.row], open = !openRows.has(row);
-    open ? openRows.add(row) : openRows.delete(row);
-    li.querySelector('.more').hidden = !open;
-    li.querySelector('.expand').setAttribute('aria-expanded', open);
-    return;
+
+  const star = e.target.closest('[data-star]');
+  if (star) {
+    const r = rows[+star.dataset.star];
+    r[impIdx] = r[impIdx] === '1' ? '0' : '1';
+    render(); return save();
   }
-  const r = rows[+b.dataset.star];
-  r[impIdx] = r[impIdx] === '1' ? '0' : '1';
-  render(); save();
+
+  const li = e.target.closest('li[data-row]');
+  if (li) openSheet(rows[+li.dataset.row], false);
 });
-// ---------- what to show ----------
-// Visibility only: search, filter and sort are not affected.
-const allViewCols = () => dataCols().filter(i => i !== cfg.main && !/^__tickr_/i.test(header[i]));
+
+// ---------- side panel field visibility ----------
+const allViewCols = () => dataCols().filter(i => i !== cfg.main);
 const viewCols = () => allViewCols().filter(i => (cfg.view ?? cfg.shown).includes(i));
 
 function paintColList() {
@@ -1298,39 +2616,45 @@ function setViewCols(cols) {
   try { localStorage.setItem(cfgKey(), JSON.stringify(cfg)); } catch {}
   paintColList(); render();
 }
-
+function clampMenu(menu) {
+  menu.style.right = '0px';
+  menu.style.left = 'auto';
+  const r = menu.getBoundingClientRect();
+  if (r.left < 8) {
+    menu.style.left = '0px';
+    menu.style.right = 'auto';
+    const r2 = menu.getBoundingClientRect();
+    if (r2.right > document.documentElement.clientWidth - 8) {
+      menu.style.left = Math.min(0, document.documentElement.clientWidth - 8 - r2.right) + 'px';
+    }
+  }
+}
 function openView(open) {
   const menu = $('viewMenu');
   menu.hidden = !open;
   $('viewBtn').setAttribute('aria-expanded', open);
-  if (!open) return;
-  menu.style.left = '0px'; // then pull it back if it runs off the right edge
-  menu.style.left = Math.min(0, document.documentElement.clientWidth - 8 - menu.getBoundingClientRect().right) + 'px';
+  if (open) clampMenu(menu);
 }
 $('viewBtn').onclick = () => openView($('viewMenu').hidden);
 $('colList').onchange = e => {
   const i = +e.target.value;
   setViewCols(e.target.checked ? [...viewCols(), i] : viewCols().filter(c => c !== i));
-  $('colList').querySelector(`input[value="${i}"]`).focus();
+  $('colList').querySelector(`input[value="${i}"]`)?.focus();
 };
 document.addEventListener('pointerdown', e => { if (!$('view').contains(e.target)) openView(false); });
 $('view').addEventListener('keydown', e => { if (e.key === 'Escape') { openView(false); $('viewBtn').focus(); } });
 
-const turnPage = step => {
-  page += step; render();
-};
-$('prevPage').onclick = () => turnPage(-1);
-$('nextPage').onclick = () => turnPage(1);
+// ---------- toolbar, paging & file menu ----------
+$('prevPage').onclick = () => { page--; render(); };
+$('nextPage').onclick = () => { page++; render(); };
 $('pageSize').addEventListener('input', () => {
   try { localStorage.setItem('csvtodo:pageSize', $('pageSize').value); } catch {}
   render();
 });
 $('search').addEventListener('input', render);
-$('filterCol').addEventListener('input', paintPlaceholders);
-$('sort').addEventListener('input', paintPlaceholders);
-$('sort').addEventListener('input', render);
+$('filterCol').addEventListener('input', () => { paintPlaceholders(); updateFilterVals(); render(); });
 $('filterVal').addEventListener('input', render);
-$('filterCol').addEventListener('input', () => { updateFilterVals(); render(); });
+$('sort').addEventListener('input', () => { paintPlaceholders(); render(); });
 $('show').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   showMode = b.dataset.v;
@@ -1339,33 +2663,32 @@ $('show').addEventListener('click', e => {
 });
 $('openBtn').onclick = openPicker;
 $('browseBtn').onclick = openPicker;
+
 function openDownload(open) {
   const menu = $('downloadMenu');
   menu.hidden = !open;
   $('downloadBtn').setAttribute('aria-expanded', open);
-  if (!open) return;
-  menu.style.left = '0px';
-  menu.style.left = Math.min(0, document.documentElement.clientWidth - 8 - menu.getBoundingClientRect().right) + 'px';
+  if (open) clampMenu(menu);
 }
 $('downloadBtn').onclick = () => openDownload($('downloadMenu').hidden);
 $('downloadMenu').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (!b.dataset.dl) return openDownload(false); // Columns has its own handler
+  if (!b.dataset.dl) return openDownload(false);
   download(b.dataset.dl);
   openDownload(false);
 };
 document.addEventListener('pointerdown', e => { if (!$('download').contains(e.target)) openDownload(false); });
 $('download').addEventListener('keydown', e => { if (e.key === 'Escape') { openDownload(false); $('downloadBtn').focus(); } });
-$('colsBtn').onclick = openSetup;
+$('colsBtn').onclick = () => { openDownload(false); openSetup(true); };
 $('applyBtn').onclick = applyFromSetup;
 
-// drop zone
+// ---------- drag & drop ----------
 const drop = $('drop');
 addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) drop.classList.remove('over'); });
 addEventListener('drop', async e => {
   e.preventDefault(); drop.classList.remove('over');
-  if (noteDlg.open || addDlg.open) return; // don't swap files under an open dialog
+  if (addDlg.open || $('inspectDlg').open || $('noteModal').open) return;
   const item = e.dataTransfer.items && e.dataTransfer.items[0];
   try {
     if (item && item.getAsFileSystemHandle) {
@@ -1373,12 +2696,11 @@ addEventListener('drop', async e => {
       if (h && h.kind === 'file') return await useHandle(h);
     }
     const f = e.dataTransfer.files[0];
-    if (f && isCsv(f.name)) { handle = null; load(await f.text(), f.name); }
+    if (f && isCsv(f.name)) { handle = null; pendingSampleMeta = null; load(await f.text(), f.name, 'local'); }
   } catch (err) { toast(err.message, true); }
 });
 
-// ---------- filter & sort dropdowns ----------
-// The hidden <select> still holds the options and value; this only replaces how it looks.
+// ---------- styled filter & sort dropdowns ----------
 for (const id of ['filterCol', 'filterVal', 'sort', 'pageSize']) {
   const sel = $(id), wrap = document.createElement('div'), btn = document.createElement('button'), menu = document.createElement('div');
   wrap.className = 'dd';
@@ -1394,6 +2716,7 @@ for (const id of ['filterCol', 'filterVal', 'sort', 'pageSize']) {
     wrap.hidden = sel.hidden;
     btn.firstChild.textContent = text;
     btn.title = text;
+    btn.classList.toggle('active', (id === 'filterCol' || id === 'sort') && sel.value !== '-1' || (id === 'filterVal' && sel.value !== ''));
     btn.setAttribute('aria-label', `${sel.getAttribute('aria-label')}: ${text}`);
   };
   const open = show => {
@@ -1415,7 +2738,6 @@ for (const id of ['filterCol', 'filterVal', 'sort', 'pageSize']) {
     sel.dispatchEvent(new Event('input'));
     sync();
   };
-  // a mouse or touch pick closes the menu; arrow keys (detail 0) keep it open
   menu.onclick = e => { if (e.detail && e.target.closest('label')) setTimeout(done); };
   wrap.addEventListener('keydown', e => {
     if (menu.hidden) return;
@@ -1426,6 +2748,276 @@ for (const id of ['filterCol', 'filterVal', 'sort', 'pageSize']) {
   new MutationObserver(sync).observe(sel, { childList: true, subtree: true, attributes: true });
   sync();
 }
+
+// ---------- interactive round-trip hero animation ----------
+const HERO_SCENES = [
+  {
+    file: 'qa-release.csv',
+    mode: 'review',
+    modeLabel: 'Tickr · Review',
+    cols: 'case,area',
+    tickrCol: '__tickr_status__',
+    rows: [
+      { title: 'Google SSO on Safari', badge: 'Auth', val: 'pass' },
+      { title: 'Export 5k rows to CSV', badge: 'Exports', val: '' },
+      { title: 'Revoke API token', badge: 'Security', val: '' }
+    ],
+    script: [
+      { row: 1, val: 'fail' },
+      { row: 2, val: 'pass' }
+    ]
+  },
+  {
+    file: 'blind-75.csv',
+    mode: 'custom',
+    modeLabel: 'Tickr · Custom stages',
+    cols: 'problem,level',
+    tickrCol: '__tickr_status__',
+    stages: ['To learn', 'Revisit', 'Mastered'],
+    rows: [
+      { title: 'Two Sum', badge: 'Easy', val: 'Mastered' },
+      { title: 'Maximum Subarray', badge: 'Medium', val: 'To learn' },
+      { title: 'Merge K Lists', badge: 'Hard', val: '' }
+    ],
+    script: [
+      { row: 1, val: 'Revisit' },
+      { row: 1, val: 'Mastered' }
+    ]
+  },
+  {
+    file: 'access-audit.csv',
+    mode: 'checklist',
+    modeLabel: 'Tickr · Checklist',
+    cols: 'task,owner',
+    tickrCol: '__tickr_completed__',
+    rows: [
+      { title: 'Check backups', badge: 'Ana', val: '1' },
+      { title: 'Review access', badge: 'Raj', val: '0' },
+      { title: 'Rotate keys', badge: 'Mei', val: '0' }
+    ],
+    script: [
+      { row: 1, val: '1' },
+      { row: 2, val: '1' }
+    ]
+  }
+];
+
+let heroSceneIdx = 0;
+let heroRowsState = [];
+let heroLitRow = -1;
+let heroStep = 0;
+let heroTimer = null;
+let heroUserPaused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let heroBridgeTimer = null;
+let heroSavedTimer = null;
+
+function heroCloneRows(idx) {
+  return HERO_SCENES[idx].rows.map(r => ({ ...r }));
+}
+
+function heroPulseBridge(dir, label) {
+  const b = $('heroBridge');
+  b.classList.remove('to-ui', 'to-csv');
+  void b.offsetWidth;
+  b.classList.add(dir);
+  $('heroBridgeArrow').innerHTML = dir === 'to-ui' ? '&rarr;' : '&larr;';
+  $('heroBridgeLbl').textContent = label;
+  clearTimeout(heroBridgeTimer);
+  heroBridgeTimer = setTimeout(() => {
+    b.classList.remove('to-ui', 'to-csv');
+    $('heroBridgeArrow').innerHTML = '&harr;';
+    $('heroBridgeLbl').textContent = 'Sync';
+  }, 900);
+}
+
+function heroPulseSaved() {
+  const s = $('heroSaved');
+  s.classList.add('pulse');
+  clearTimeout(heroSavedTimer);
+  heroSavedTimer = setTimeout(() => s.classList.remove('pulse'), 650);
+}
+
+function heroPaintCtrl() {
+  $('heroPlayBtn').hidden = !heroUserPaused;
+}
+
+function heroRender(flashRow = -1) {
+  const sc = HERO_SCENES[heroSceneIdx];
+  $('heroFile').textContent = sc.file;
+  $('heroModeLbl').textContent = sc.modeLabel;
+  $('heroTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.hscene === heroSceneIdx));
+
+  // Progress bar + counter
+  const total = heroRowsState.length;
+  const bMain = $('heroBarMain'), bOk = $('heroBarOk'), bErr = $('heroBarErr'), bWarn = $('heroBarWarn');
+  if (sc.mode === 'review') {
+    const p = heroRowsState.filter(r => r.val === 'pass').length;
+    const f = heroRowsState.filter(r => r.val === 'fail').length;
+    const g = heroRowsState.filter(r => r.val === 'flag').length;
+    $('heroProg').textContent = `${p + f + g} of ${total} reviewed`;
+    bMain.style.width = '0';
+    bOk.style.width = (p / total * 100) + '%';
+    bErr.style.width = (f / total * 100) + '%';
+    bWarn.style.width = (g / total * 100) + '%';
+  } else if (sc.mode === 'custom') {
+    const last = sc.stages[sc.stages.length - 1];
+    const done = heroRowsState.filter(r => r.val === last).length;
+    $('heroProg').textContent = `${done} of ${total} ${last.toLowerCase()}`;
+    bMain.style.width = (done / total * 100) + '%';
+    bOk.style.width = bErr.style.width = bWarn.style.width = '0';
+  } else {
+    const done = heroRowsState.filter(r => r.val === '1').length;
+    $('heroProg').textContent = `${done} of ${total} done`;
+    bMain.style.width = (done / total * 100) + '%';
+    bOk.style.width = bErr.style.width = bWarn.style.width = '0';
+  }
+
+  // Left CSV lines
+  const valClass = v => {
+    if (sc.mode === 'review') return v === 'pass' ? ' v-pass' : v === 'fail' ? ' v-fail' : v === 'flag' ? ' v-flag' : '';
+    if (sc.mode === 'custom') return v === sc.stages[sc.stages.length - 1] ? ' v-final' : '';
+    return v === '1' ? ' v-final' : '';
+  };
+  $('heroCsv').innerHTML =
+    `<div class="csv-ln hdr"><span class="csv-base">${esc(sc.cols)},</span><span class="csv-tcol">${esc(sc.tickrCol)}</span></div>`
+    + heroRowsState.map((r, i) => {
+      const shownVal = r.val === '' ? '""' : r.val;
+      return `<div class="csv-ln${i === heroLitRow ? ' lit' : ''}"><span class="csv-base">${esc(r.title)},${esc(r.badge)},</span><span class="csv-val${valClass(r.val)}${i === flashRow ? ' flash' : ''}">${esc(shownVal)}</span></div>`;
+    }).join('');
+
+  // Right interactive rows
+  $('heroRows').innerHTML = heroRowsState.map((r, i) => {
+    let ctrl = '';
+    let isDone = false;
+    if (sc.mode === 'review') {
+      ctrl = `<div class="rev-group" role="group" aria-label="Review ${esc(r.title)}">
+        <button type="button" class="rev-btn" data-hrev="${i}:pass" data-v="pass" aria-pressed="${r.val === 'pass'}" title="Pass"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></button>
+        <button type="button" class="rev-btn" data-hrev="${i}:fail" data-v="fail" aria-pressed="${r.val === 'fail'}" title="Fail"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        <button type="button" class="rev-btn" data-hrev="${i}:flag" data-v="flag" aria-pressed="${r.val === 'flag'}" title="Flag"><svg viewBox="0 0 24 24"><path d="M5 3v18M5 4h11l-2 4 2 4H5"/></svg></button>
+      </div>`;
+    } else if (sc.mode === 'custom') {
+      const idx = sc.stages.indexOf(r.val);
+      const cls = idx === sc.stages.length - 1 ? ' final' : (idx >= 0 ? ' mid' : '');
+      isDone = idx === sc.stages.length - 1;
+      ctrl = `<button type="button" class="stage-btn${cls}" data-hstage="${i}" title="Cycle stage"><span class="stage-dot"></span><span>${esc(r.val || 'Not started')}</span></button>`;
+    } else {
+      isDone = r.val === '1';
+      ctrl = `<button type="button" class="tick" data-htick="${i}" aria-pressed="${isDone}" aria-label="Toggle ${esc(r.title)}">
+        <svg viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="8"/><path d="M9 16.5l4.5 4.5L23 11.5"/></svg>
+      </button>`;
+    }
+    return `<div class="hero-row${isDone ? ' done' : ''}${i === heroLitRow ? ' lit' : ''}" data-hrow="${i}">
+      ${ctrl}
+      <span class="hr-title">${esc(r.title)}</span>
+      <span class="hr-badge">${esc(r.badge)}</span>
+    </div>`;
+  }).join('');
+}
+
+function heroLoadScene(idx, fromAuto = false) {
+  heroSceneIdx = idx;
+  heroRowsState = heroCloneRows(idx);
+  heroLitRow = -1;
+  heroStep = 0;
+  heroRender(-1);
+  heroPulseBridge('to-ui', 'Read CSV');
+  if (!fromAuto) {
+    heroUserPaused = true;
+    heroStopAuto();
+    heroPaintCtrl();
+  }
+}
+
+function heroApplyChange(rowIdx, newVal, manual = false) {
+  heroRowsState[rowIdx].val = newVal;
+  heroLitRow = rowIdx;
+  heroRender(rowIdx);
+  heroPulseBridge('to-csv', 'Write back');
+  heroPulseSaved();
+  if (manual) {
+    heroUserPaused = true;
+    heroStopAuto();
+    heroPaintCtrl();
+  }
+}
+
+function heroStopAuto() {
+  clearTimeout(heroTimer);
+  heroTimer = null;
+}
+
+function heroScheduleNext(delay) {
+  heroStopAuto();
+  if (heroUserPaused || $('drop').hidden) return;
+  heroTimer = setTimeout(() => {
+    if (heroUserPaused || $('drop').hidden) return;
+    const sc = HERO_SCENES[heroSceneIdx];
+    if (heroStep < sc.script.length) {
+      const act = sc.script[heroStep++];
+      heroApplyChange(act.row, act.val, false);
+      heroScheduleNext(heroStep < sc.script.length ? 1900 : 2600);
+    } else {
+      heroLoadScene((heroSceneIdx + 1) % HERO_SCENES.length, true);
+      heroScheduleNext(1600);
+    }
+  }, delay);
+}
+
+function heroStartAuto() {
+  heroPaintCtrl();
+  if (!heroUserPaused && !$('drop').hidden) heroScheduleNext(1500);
+}
+
+$('heroTabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-hscene]');
+  if (b) heroLoadScene(+b.dataset.hscene, false);
+});
+
+$('heroPlayBtn').onclick = () => {
+  heroUserPaused = false;
+  heroPaintCtrl();
+  heroScheduleNext(700);
+};
+
+$('heroRows').addEventListener('click', e => {
+  const sc = HERO_SCENES[heroSceneIdx];
+  const rev = e.target.closest('[data-hrev]');
+  if (rev) {
+    const [i, v] = rev.dataset.hrev.split(':');
+    const cur = heroRowsState[+i].val;
+    return heroApplyChange(+i, cur === v ? '' : v, true);
+  }
+  const st = e.target.closest('[data-hstage]');
+  if (st) {
+    const i = +st.dataset.hstage;
+    const curIdx = sc.stages.indexOf(heroRowsState[i].val);
+    const next = curIdx < 0 ? sc.stages[0] : (curIdx + 1 < sc.stages.length ? sc.stages[curIdx + 1] : '');
+    return heroApplyChange(i, next, true);
+  }
+  const tk = e.target.closest('[data-htick]');
+  if (tk) {
+    const i = +tk.dataset.htick;
+    return heroApplyChange(i, heroRowsState[i].val === '1' ? '0' : '1', true);
+  }
+  const rowEl = e.target.closest('[data-hrow]');
+  if (!rowEl) return;
+  const i = +rowEl.dataset.hrow;
+  if (sc.mode === 'checklist') {
+    heroApplyChange(i, heroRowsState[i].val === '1' ? '0' : '1', true);
+  } else if (sc.mode === 'custom') {
+    const curIdx = sc.stages.indexOf(heroRowsState[i].val);
+    const next = curIdx < 0 ? sc.stages[0] : (curIdx + 1 < sc.stages.length ? sc.stages[curIdx + 1] : '');
+    heroApplyChange(i, next, true);
+  } else {
+    const ord = ['', 'pass', 'fail', 'flag'];
+    const next = ord[(ord.indexOf(heroRowsState[i].val) + 1) % ord.length];
+    heroApplyChange(i, next, true);
+  }
+});
+
+heroRowsState = heroCloneRows(0);
+heroRender(-1);
+heroStartAuto();
 
 $('saveNote').hidden = hasFS;
 paintRecent().catch(() => {});
