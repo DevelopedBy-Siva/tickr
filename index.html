@@ -22,7 +22,7 @@
 <meta name="twitter:title" content="Tickr – Turn any CSV into a checklist">
 <meta name="twitter:description" content="Open a CSV, choose your columns, tick items off. Progress saves straight back to your file.">
 
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a73e8'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3df5'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
 <script type="application/ld+json">
 {
@@ -40,14 +40,14 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 
 <script>
   // Apply saved theme before paint to avoid a flash.
   (function () {
     try {
       var t = localStorage.getItem('csvtodo:theme');
-      if (!t) t = 'light';
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.dataset.theme = t;
     } catch (e) { document.documentElement.dataset.theme = 'light'; }
   })();
@@ -56,14 +56,14 @@
 <style>
   :root {
     --bg:#f8f9fa; --surface:#ffffff; --surface-2:#f1f3f4; --text:#202124; --muted:#5f6368;
-    --line:#dadce0; --accent:#1a73e8; --accent-text:#ffffff; --accent-soft:#e8f0fe; --star:#f9ab00;
+    --line:#dadce0; --accent:#5b3df5; --accent-text:#ffffff; --accent-soft:#eeebfe; --accent-ink:#5b3df5; --star:#f9ab00;
     --ok:#188038; --err:#d93025; --shadow:0 1px 2px rgba(60,64,67,.15), 0 1px 3px 1px rgba(60,64,67,.1);
     --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235f6368' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
     --radius:12px;
   }
   :root[data-theme="dark"] {
     --bg:#202124; --surface:#292a2d; --surface-2:#35363a; --text:#e8eaed; --muted:#9aa0a6;
-    --line:#3c4043; --accent:#1a73e8; --accent-text:#ffffff; --accent-soft:#2b3a55; --star:#fdd663;
+    --line:#3c4043; --accent:#5b3df5; --accent-text:#ffffff; --accent-soft:#38334f; --accent-ink:#b3a4ff; --star:#fdd663;
     --ok:#81c995; --err:#f28b82; --shadow:0 1px 2px rgba(0,0,0,.5), 0 1px 3px 1px rgba(0,0,0,.3);
     --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%239aa0a6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   }
@@ -76,7 +76,7 @@
     -webkit-font-smoothing:antialiased; transition:background .2s, color .2s;
   }
   [hidden] { display:none !important; }
-  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  :focus-visible { outline:2px solid var(--accent-ink); outline-offset:2px; }
 
   /* header */
   header { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); }
@@ -89,7 +89,7 @@
     border-radius:999px; color:var(--text); background:var(--surface); text-decoration:none; font-size:14px; font-weight:500;
     transition:background .15s, border-color .15s;
   }
-  .gh:hover { background:var(--surface-2); border-color:var(--accent); }
+  .gh:hover { background:var(--surface-2); border-color:var(--accent-ink); }
   .gh svg { width:18px; height:18px; fill:currentColor; stroke:none; }
 
   main { max-width:920px; margin:0 auto; padding:28px 20px 80px; }
@@ -104,7 +104,7 @@
   }
   button { cursor:pointer; font-weight:500; }
   button:hover { background:var(--surface-2); }
-  button.primary { background:var(--accent); color:var(--accent-text); border-color:var(--accent); }
+  button.primary { background:var(--accent); color:var(--accent-text); border-color:var(--accent-ink); }
   button.primary:hover { filter:brightness(1.08); box-shadow:var(--shadow); }
   button.icon { width:40px; padding:0; display:grid; place-items:center; border-color:transparent; background:transparent; }
   button.icon:hover { background:var(--surface-2); }
@@ -115,7 +115,7 @@
   }
   select:hover { background-color:var(--surface-2); }
   input[type=search] { width:100%; padding-left:42px; background:var(--surface-2); border-color:transparent; }
-  input[type=search]:focus { background:var(--surface); border-color:var(--accent); outline:none; box-shadow:var(--shadow); }
+  input[type=search]:focus { background:var(--surface); border-color:var(--accent-ink); outline:none; box-shadow:var(--shadow); }
   .search { position:relative; flex:1 1 220px; min-width:180px; }
   .search svg { position:absolute; left:13px; top:9px; width:22px; height:22px; stroke:var(--muted); pointer-events:none; }
 
@@ -126,7 +126,7 @@
   main > h1, main > .sub { text-align:center; }
   main > h1 { font-size:clamp(28px,5vw,40px); line-height:1.15; margin-bottom:10px; }
   .home { display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; padding:4px 0 24px; border:2px dashed transparent; border-radius:20px; }
-  .home.over { border-color:var(--accent); background:var(--accent-soft); }
+  .home.over { border-color:var(--accent-ink); background:var(--accent-soft); }
   .demo { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:16px; margin-bottom:16px; text-align:left; color:var(--muted); }
   .demo-card { margin:0; padding:14px 18px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); font-size:14px; line-height:1.8; }
   pre.demo-card { font:13px/1.8 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
@@ -154,7 +154,7 @@
     display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border:1px solid var(--line);
     border-radius:999px; cursor:pointer; user-select:none; transition:background .15s, border-color .15s;
   }
-  .checks label:has(input:checked) { background:var(--accent-soft); border-color:var(--accent); }
+  .checks label:has(input:checked) { background:var(--accent-soft); border-color:var(--accent-ink); }
   .checks input { accent-color:var(--accent); margin:0; }
 
   /* progress */
@@ -163,14 +163,14 @@
   .progress .count { font-size:20px; font-weight:600; letter-spacing:-.3px; }
   .progress .file { color:var(--muted); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .track { flex:1; height:10px; border-radius:99px; background:var(--surface-2); overflow:hidden; }
-  .fill { height:100%; width:0; background:var(--accent); border-radius:99px; transition:width .3s ease; }
-  .pct { font-weight:600; color:var(--accent); min-width:44px; text-align:right; }
+  .fill { height:100%; width:0; background:var(--accent-ink); border-radius:99px; transition:width .3s ease; }
+  .pct { font-weight:600; color:var(--accent-ink); min-width:44px; text-align:right; }
 
   /* toolbar */
   .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:16px; }
   .seg { display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; height:40px; background:var(--surface); }
   .seg button { border:0; border-radius:0; height:100%; background:transparent; padding:0 16px; color:var(--muted); }
-  .seg button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent); }
+  .seg button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent-ink); }
   .view { position:relative; }
   #viewBtn, #downloadBtn { display:inline-flex; align-items:center; justify-content:space-between; gap:8px; white-space:nowrap; padding-right:12px; }
   #viewBtn::after, #downloadBtn::after, #colArrow::before { content:""; flex:none; width:20px; height:20px; background:var(--chev) center/20px no-repeat; }
@@ -182,8 +182,7 @@
   .view-row { display:flex; align-items:center; gap:4px; }
   #colArrow { display:grid; place-items:center; flex:none; width:32px; height:32px; padding:0; border:0; background:transparent; }
   #colArrow[aria-expanded="true"] { transform:rotate(180deg); }
-  #colList { padding-left:22px; }
-  #app.hide-star .imp, #app.hide-note .note, #app.hide-tick .tick, #app.hide-edit [data-edit], #app.hide-hide [data-hide] { display:none; }
+  .menu-title { padding:6px 8px; font-size:12px; color:var(--muted); }
 
   /* filter & sort dropdowns, styled like View options */
   .dd { position:relative; }
@@ -200,7 +199,7 @@
   main:has(#actions:not([hidden])) > h1, main:has(#actions:not([hidden])) > .sub { display:none; }
   .filehead { display:flex; align-items:center; gap:8px; }
   .filehead h2 { flex:1; min-width:0; margin:0; font-size:22px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  button.text { border-color:transparent; background:transparent; color:var(--accent); }
+  button.text { border-color:transparent; background:transparent; color:var(--accent-ink); }
   button.icon { font-size:22px; line-height:1; }
   #downloadBtn::after { content:none; }
   #downloadBtn.icon { display:grid; place-content:center; padding:0; }
@@ -223,7 +222,7 @@
   #viewBtn::after { content:none; }
   .tabs { flex-basis:100%; display:flex; overflow-x:auto; border-bottom:1px solid var(--line); }
   .tabs button { flex:none; display:inline-flex; align-items:center; gap:6px; height:42px; padding:0 16px; border:0; border-bottom:3px solid transparent; border-radius:0; background:transparent; color:var(--muted); }
-  .tabs button[aria-pressed="true"] { color:var(--accent); border-bottom-color:var(--accent); }
+  .tabs button[aria-pressed="true"] { color:var(--accent-ink); border-bottom-color:var(--accent-ink); }
   .tabs button:focus-visible { outline-offset:-2px; }
   .tabs svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 
@@ -243,7 +242,8 @@
   }
 
   /* list */
-  ul { list-style:none; margin:0; padding:0; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; }
+  ul { list-style:none; margin:0; padding:0; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+  #list > li:first-child { border-radius:var(--radius) var(--radius) 0 0; }
   li { display:flex; align-items:center; gap:14px; padding:12px 18px; border-bottom:1px solid var(--line); transition:background .12s; }
   li:last-child { border-bottom:0; }
   li:hover { background:var(--surface-2); }
@@ -252,11 +252,11 @@
   li.done .main { text-decoration:line-through; color:var(--muted); }
   .main { flex:1 1 0; min-width:min(240px, 40%); overflow-wrap:break-word; }
   .main a { color:inherit; text-decoration:none; }
-  .main a:hover { color:var(--accent); text-decoration:underline; }
+  .main a:hover { color:var(--accent-ink); text-decoration:underline; }
   /* edit, delete (items added in Tickr) and hide (items from the file) */
   button.act { flex:none; width:36px; height:36px; padding:0; border:0; border-radius:50%; background:transparent; display:grid; place-items:center; }
   button.act:hover { background:var(--surface-2); }
-  button.act:hover svg { stroke:var(--accent); }
+  button.act:hover svg { stroke:var(--accent-ink); }
   #delBtn { margin-right:auto; color:var(--err); }
   button.act svg, .seg svg { width:20px; height:20px; fill:none; stroke:var(--muted); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   .seg svg { display:block; stroke:currentColor; }
@@ -277,9 +277,9 @@
   button.tick:hover, button.note:hover { background:var(--surface-2); }
   button.tick svg, button.note svg { width:22px; height:22px; fill:none; stroke:var(--muted); stroke-linecap:round; stroke-linejoin:round; transition:transform .15s; }
   button.tick svg { stroke-width:2.6; }
-  button.tick:hover svg { stroke:var(--accent); }
-  button.tick[aria-pressed="true"] svg rect { fill:var(--accent); stroke:var(--accent); }
-  button.tick[aria-pressed="true"] svg path { stroke:var(--accent-text); }
+  button.tick:hover svg { stroke:var(--accent-ink); }
+  button.tick[aria-pressed="true"] svg rect { fill:var(--accent-ink); stroke:var(--accent-ink); }
+  button.tick[aria-pressed="true"] svg path { stroke:var(--surface); }
   button.tick:active svg { transform:scale(.85); }
   button.imp { flex:none; width:36px; height:36px; padding:0; border:0; border-radius:50%; background:transparent; display:grid; place-items:center; }
   button.imp:hover { background:var(--surface-2); }
@@ -288,7 +288,7 @@
   button.imp[aria-pressed="true"] svg { fill:var(--star); stroke:var(--star); }
   button.imp:active svg { transform:scale(.85); }
   button.note svg { stroke-width:1.8; }
-  button.note:hover svg, button.note.has svg { stroke:var(--accent); }
+  button.note:hover svg, button.note.has svg { stroke:var(--accent-ink); }
   button.note.has svg .page { fill:var(--accent-soft); }
 
   /* note modal */
@@ -306,7 +306,7 @@
   #notePreview li:hover { background:none; }
   #notePreview li.task { list-style:none; margin-left:-20px; }
   #notePreview li input[type=checkbox] { accent-color:var(--accent); width:16px; height:16px; margin-right:6px; vertical-align:-3px; cursor:default; }
-  #notePreview a { color:var(--accent); }
+  #notePreview a { color:var(--accent-ink); }
   #notePreview code { background:var(--surface-2); padding:1px 5px; border-radius:4px; font-size:13px; }
   #notePreview pre { background:var(--surface-2); padding:12px; border-radius:8px; overflow:auto; }
   #notePreview pre code { padding:0; }
@@ -338,20 +338,48 @@
     .gh { width:36px; padding:0; justify-content:center; }
     .gh span { display:none; }
     li { flex-wrap:wrap; }
-    .main { order:1; }
-    .note { order:2; }
-    .tick { order:3; }
     li { column-gap:6px; }
     .main { min-width:0; }
-    .act { order:2; }
-    .expand { order:3; }
-    li button.act, li button.note, li button.tick, li button.expand, li button.imp { width:32px; }
+    li .kebab, li button.note, li button.tick, li button.expand, li button.imp { width:32px; }
     .more { order:4; padding-left:36px; }
     .progress { flex-wrap:wrap; }
     .track { flex-basis:100%; order:3; }
   }
   @media (max-width:400px) { .seg button { padding:0 10px; } }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+  h1, .status, .logo { font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif; }
+  .status { display:flex; justify-content:space-between; align-items:baseline; color:var(--text); }
+  #progText { font-size:30px; font-weight:700; letter-spacing:-.5px; }
+  #pct { font-size:20px; font-weight:600; color:var(--accent-ink); }
+  .summary .track { height:10px; }
+  .summary.complete #progText, .summary.complete #pct { color:var(--ok); }
+  .summary.complete .fill { background:var(--ok); }
+  .row-menu { position:relative; flex:none; }
+  button.kebab { width:36px; height:36px; padding:0; border:0; background:transparent; color:var(--muted); font-size:20px; }
+  .pop { position:absolute; right:0; top:40px; z-index:4; width:150px; padding:6px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+  .pop.up { top:auto; bottom:40px; }
+  .pop button { display:flex; align-items:center; gap:10px; width:100%; border:0; border-radius:8px; padding:0 10px; }
+  .pop svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; }
+  .sample label { display:flex; align-items:center; gap:10px; cursor:pointer; animation:row-in .4s both; animation-delay:calc(var(--d) * .25s + .3s); }
+  .sample input { accent-color:var(--accent); width:16px; height:16px; margin:0; }
+  .sample small { margin-left:auto; padding-left:16px; color:var(--muted); }
+  .sample input:checked + span { text-decoration:line-through; color:var(--muted); }
+  @keyframes row-in { from { opacity:0; transform:translateX(-24px); } }
+  @media (prefers-reduced-motion:reduce) { .sample label { animation:none; } }
+  li.done .note, li.done .kebab { opacity:.45; }
+  @media (hover:hover) and (min-width:601px) {
+    li .note:not(.has), li .kebab { opacity:0; }
+    li:hover :is(.note,.kebab), li:focus-within :is(.note,.kebab), li .kebab[aria-expanded="true"] { opacity:1; }
+  }
+  li.none { flex-direction:column; gap:12px; text-align:center; }
+  #topLine { position:absolute; left:0; bottom:-2px; height:3px; background:var(--accent-ink); }
+  #topLine.complete { background:var(--ok); }
+  .board { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+  .board .toolbar { margin:0; padding:0 12px 10px; border-bottom:1px solid var(--line); }
+  .board .tabs { order:-1; flex-basis:calc(100% + 24px); margin:0 -12px 2px; padding:0 8px; }
+  .board #list, .board #list > li:first-child { border:0; border-radius:0; box-shadow:none; }
+  .board #list > li:first-child:not(:last-child) { border-bottom:1px solid var(--line); }
+  .board .pager { border:0; border-top:1px solid var(--line); background:transparent; }
 </style>
 </head>
 <body>
@@ -370,6 +398,7 @@
       <svg id="icoSun" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
     </button>
   </div>
+  <div id="topLine" aria-hidden="true" hidden></div>
 </header>
 
 <main>
@@ -383,7 +412,7 @@
     <div class="view" id="download">
       <button class="icon" id="downloadBtn" aria-expanded="false" aria-controls="downloadMenu" aria-label="More options" title="More options">&#8942;</button>
       <div id="downloadMenu" role="group" aria-label="More options" hidden>
-        <button id="colsBtn">Columns</button>
+        <button id="colsBtn">Change main text and link</button>
         <div class="menu-label">Download CSV</div>
         <button data-dl="original">Original</button>
         <button data-dl="all">With added items</button>
@@ -395,12 +424,13 @@
 
   <!-- empty state -->
   <div class="home" id="drop">
-    <div class="demo" aria-hidden="true">
-      <pre class="demo-card">task,owner
+    <div class="demo" role="group" aria-label="Sample: a CSV as a checklist">
+      <pre class="demo-card" aria-hidden="true">task,owner
 Check backups,Ana
-Review access,Raj</pre>
-      <span>&rarr;</span>
-      <div class="demo-card">&#9745; <s>Check backups</s><br>&#9744; Review access</div>
+Review access,Raj
+Rotate keys,Mei</pre>
+      <span aria-hidden="true">&rarr;</span>
+      <div class="demo-card sample"><label style="--d:0"><input type="checkbox" checked><span>Check backups</span><small>Ana</small></label><label style="--d:1"><input type="checkbox"><span>Review access</span><small>Raj</small></label><label style="--d:2"><input type="checkbox"><span>Rotate keys</span><small>Mei</small></label></div>
     </div>
     <button class="primary" id="browseBtn">Open CSV</button>
     <p class="hint">or drop a .csv file anywhere</p>
@@ -431,11 +461,12 @@ Review access,Raj</pre>
 
   <!-- list -->
   <section id="app" hidden>
-    <div class="summary">
-      <div class="status"><span id="progText"></span> · <span id="pct"></span></div>
+    <div class="summary" id="summary">
+      <div class="status"><span id="progText"></span><span id="pct"></span></div>
       <div class="track" role="progressbar" aria-label="Completed" aria-valuemin="0" aria-valuemax="100" id="bar"><div class="fill" id="fill"></div></div>
     </div>
 
+    <div class="board">
     <div class="toolbar">
       <div class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -445,26 +476,18 @@ Review access,Raj</pre>
       <select id="filterVal" aria-label="Filter value" hidden></select>
       <select id="sort" aria-label="Sort"></select>
       <div class="view" id="view">
-        <button id="viewBtn" aria-expanded="false" aria-controls="viewMenu" aria-label="View options" title="View options"></button>
-        <div id="viewMenu" role="group" aria-label="View options" hidden>
-          <div class="view-row">
-            <label><input type="checkbox" id="allCols">Columns</label>
-            <button id="colArrow" aria-expanded="false" aria-controls="colList" aria-label="List columns"></button>
-          </div>
-          <div id="colList" hidden></div>
-          <label><input type="checkbox" data-part="star">Star</label>
-          <label><input type="checkbox" data-part="note">Note</label>
-          <label><input type="checkbox" data-part="tick">Tick</label>
-          <label><input type="checkbox" data-part="edit">Edit</label>
-          <label><input type="checkbox" data-part="hide">Hide</label>
+        <button id="viewBtn" aria-expanded="false" aria-controls="viewMenu" aria-label="Columns" title="Columns"></button>
+        <div id="viewMenu" role="group" aria-label="Columns" hidden>
+          <div class="menu-title">Columns</div>
+          <div id="colList"></div>
         </div>
       </div>
       <div class="tabs" id="show" role="group" aria-label="Show">
         <button data-v="all" aria-pressed="true">All</button>
         <button data-v="todo" aria-pressed="false">To do</button>
         <button data-v="done" aria-pressed="false">Done</button>
-        <button data-v="imp" aria-pressed="false" title="Important"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Starred</button>
-        <button data-v="hidden" aria-pressed="false" title="Hidden items"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>Hidden</button>
+        <button data-v="imp" aria-pressed="false" title="Important"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Starred<span id="impCount"></span></button>
+        <button data-v="hidden" aria-pressed="false" title="Hidden items"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>Hidden<span id="hiddenCount"></span></button>
       </div>
     </div>
     <ul id="list"></ul>
@@ -480,6 +503,7 @@ Review access,Raj</pre>
       <span id="pageInfo" aria-live="polite"></span>
       <button type="button" class="icon" id="prevPage" aria-label="Previous page" title="Previous page">&#8249;</button>
       <button type="button" class="icon" id="nextPage" aria-label="Next page" title="Next page">&#8250;</button>
+    </div>
     </div>
   </section>
 </main>
@@ -668,7 +692,7 @@ function openSetup() {
     `<label><input type="checkbox" value="${i}" ${shown.includes(i) ? 'checked' : ''}>${esc(header[i])}</label>`
   ).join('');
   hideMainCheck();
-  $('setup').hidden = false; $('app').hidden = true;
+  $('setup').hidden = false; $('app').hidden = true; $('topLine').hidden = true;
 }
 
 // the main text is always shown, so it is not offered as an extra column
@@ -856,6 +880,26 @@ let page = 0, pageKey = '', jumpTo = null; // jumpTo: a newly added row to bring
 try { $('pageSize').value = localStorage.getItem('csvtodo:pageSize') || '10'; } catch {}
 if ($('pageSize').selectedIndex < 0) $('pageSize').value = '10';
 
+function emptyRow(searching) {
+  if (searching) return '<li class="none">No items match.<button type="button" data-clear>Clear search and filter</button></li>';
+  const text = {
+    all: rows.length ? 'All items are hidden. Find them in the Hidden tab.' : 'No items yet. Use “+ Add item” to start.',
+    todo: 'Nothing left to do.',
+    done: 'Nothing done yet. Tick an item to see it here.',
+    imp: 'No starred items yet. Tap the star on a row.',
+    hidden: 'No hidden items. Use ⋮ on a row to hide one.'
+  }[showMode];
+  return `<li class="none">${text}</li>`;
+}
+
+function paintTopLine() {
+  const line = $('topLine');
+  line.hidden = $('app').hidden || $('summary').getBoundingClientRect().bottom > document.querySelector('header').offsetHeight;
+  line.style.width = $('fill').style.width;
+  line.classList.toggle('complete', $('summary').classList.contains('complete'));
+}
+addEventListener('scroll', paintTopLine, { passive: true });
+
 function render() {
   if (!cfg) return;
   const q = $('search').value.trim().toLowerCase();
@@ -903,35 +947,44 @@ function render() {
     const imp = r[impIdx] === '1';
     const hidden = r[hideIdx] === '1';
     const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-    const act = (attr, label, d) => `<button type="button" class="act" ${attr}="${i}" aria-label="${label} ${title}" title="${label}">${icon(d)}</button>`;
+    const act = (attr, label, d) => `<button type="button" class="mi" ${attr}="${i}" aria-label="${label} ${title}">${icon(d)}${label}</button>`;
     const eye = 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0';
     const actions = (r[addedIdx] === '1' ? act('data-edit', 'Edit', 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4') : '')
       + act('data-hide', hidden ? 'Unhide' : 'Hide', hidden ? eye : eye + 'M3 3l18 18');
     const note = noteIdx >= 0 && (r[noteIdx] || '').trim() !== '';
     return `<li class="${done ? 'done' : ''}${cols.length ? ' has-more' : ''}" data-row="${i}">
+      <button class="tick" data-done="${i}" aria-pressed="${done}" aria-label="Mark ${title} as ${done ? 'not completed' : 'completed'}" title="${done ? 'Mark as not completed' : 'Mark as completed'}">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8"/><path d="M9 16.5l4.5 4.5L23 11.5"/></svg>
+      </button>
       <button class="imp" data-star="${i}" aria-pressed="${imp}" aria-label="${imp ? 'Unmark' : 'Mark'} ${title} as important" title="${imp ? 'Remove from important' : 'Mark as important'}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
       </button>
       <span class="main">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${title}</a>` : title}</span>
-      ${actions}
       <button class="note${note ? ' has' : ''}" data-note="${i}" aria-label="${note ? 'Open' : 'Add'} note for ${title}" title="${note ? 'Open note' : 'Add note'}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="page" d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>
       </button>
-      <button class="tick" data-done="${i}" aria-pressed="${done}" aria-label="Mark ${title} as ${done ? 'not completed' : 'completed'}" title="${done ? 'Mark as not completed' : 'Mark as completed'}">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8"/><path d="M9 16.5l4.5 4.5L23 11.5"/></svg>
-      </button>
+      <div class="row-menu">
+        <button type="button" class="kebab" aria-expanded="false" aria-label="More actions for ${title}" title="More">&#8942;</button>
+        <div class="pop" hidden>${actions}</div>
+      </div>
       ${expand || (viewCols().length ? '<button class="expand" style="visibility:hidden" tabindex="-1" aria-hidden="true"></button>' : '')}
       ${more}
     </li>`;
-  }).join('') || '<li class="none">Nothing matches.</li>';
+  }).join('') || emptyRow(q || (fcol >= 0 && fval));
 
   const counted = rows.filter(r => r[hideIdx] !== '1'); // hidden items don't count
   const done = counted.filter(r => r[doneIdx] === '1').length;
   const pct = counted.length ? Math.round(done / counted.length * 100) : 0;
+  const starred = counted.filter(r => r[impIdx] === '1').length;
+  const hiddenN = rows.length - counted.length;
+  $('impCount').textContent = starred ? `(${starred})` : '';
+  $('hiddenCount').textContent = hiddenN ? `(${hiddenN})` : '';
   $('progText').textContent = `${done} of ${counted.length} done`;
   $('pct').textContent = pct + '%';
+  $('summary').classList.toggle('complete', counted.length > 0 && done === counted.length);
   $('fill').style.width = pct + '%';
   $('bar').setAttribute('aria-valuenow', pct);
+  paintTopLine();
 }
 
 // ---------- markdown ----------
@@ -1168,14 +1221,41 @@ $('addFields').oninput = e => {
 addDlg.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closeAdd(); } });
 
 // ---------- events ----------
+function closeMenus(except) {
+  $('list').querySelectorAll('.pop:not([hidden])').forEach(p => {
+    if (p === except) return;
+    p.hidden = true; p.previousElementSibling.setAttribute('aria-expanded', false);
+  });
+}
+document.addEventListener('pointerdown', e => closeMenus(e.target.closest('.row-menu')?.querySelector('.pop')));
+$('list').addEventListener('keydown', e => {
+  const m = e.target.closest('.row-menu');
+  if (e.key === 'Escape' && m) { closeMenus(); m.querySelector('.kebab').focus(); }
+});
+
 $('list').addEventListener('click', e => {
+  if (e.target.closest('[data-clear]')) {
+    $('search').value = ''; $('filterCol').value = '-1';
+    updateFilterVals(); paintPlaceholders(); return render();
+  }
+  const k = e.target.closest('.kebab');
+  if (k) {
+    const pop = k.nextElementSibling, show = pop.hidden;
+    closeMenus(); pop.hidden = !show; k.setAttribute('aria-expanded', show);
+    pop.classList.remove('up');
+    if (show && pop.getBoundingClientRect().bottom > innerHeight) pop.classList.add('up');
+    return;
+  }
+  if (e.target.closest('.row-menu') && !e.target.closest('.mi')) return;
   const n = e.target.closest('[data-note]');
   if (n) return openNote(rows[+n.dataset.note]);
   const d = e.target.closest('[data-done]');
   if (d) {
     const row = rows[+d.dataset.done];
     row[doneIdx] = row[doneIdx] === '1' ? '0' : '1';
-    render(); return save();
+    render();
+    if (row[doneIdx] === '1' && $('summary').classList.contains('complete')) toast('🎉 List complete');
+    return save();
   }
   const ed = e.target.closest('[data-edit]');
   if (ed) return openAdd(rows[+ed.dataset.edit]);
@@ -1206,34 +1286,18 @@ $('list').addEventListener('click', e => {
 const allViewCols = () => dataCols().filter(i => i !== cfg.main && !/^__tickr_/i.test(header[i]));
 const viewCols = () => allViewCols().filter(i => (cfg.view ?? cfg.shown).includes(i));
 
-function paintAllCols() {
-  const n = viewCols().length, total = allViewCols().length;
-  $('allCols').checked = total > 0 && n === total;
-  $('allCols').indeterminate = n > 0 && n < total;
-  $('allCols').disabled = $('colArrow').disabled = total === 0;
-}
 function paintColList() {
   const on = viewCols();
   $('colList').innerHTML = allViewCols().map(i =>
     `<label><input type="checkbox" value="${i}" ${on.includes(i) ? 'checked' : ''}>${esc(colName(i))}</label>`
   ).join('');
-  paintAllCols();
+  $('view').hidden = !allViewCols().length;
 }
 function setViewCols(cols) {
   cfg.view = cols;
   try { localStorage.setItem(cfgKey(), JSON.stringify(cfg)); } catch {}
   paintColList(); render();
 }
-
-let parts = { star: true, note: true, tick: true, edit: true, hide: true };
-try { Object.assign(parts, JSON.parse(localStorage.getItem('csvtodo:parts'))); } catch {}
-function paintParts() {
-  $('viewMenu').querySelectorAll('[data-part]').forEach(c => {
-    c.checked = parts[c.dataset.part];
-    $('app').classList.toggle('hide-' + c.dataset.part, !c.checked);
-  });
-}
-paintParts();
 
 function openView(open) {
   const menu = $('viewMenu');
@@ -1244,23 +1308,11 @@ function openView(open) {
   menu.style.left = Math.min(0, document.documentElement.clientWidth - 8 - menu.getBoundingClientRect().right) + 'px';
 }
 $('viewBtn').onclick = () => openView($('viewMenu').hidden);
-$('colArrow').onclick = () => {
-  const open = $('colList').hidden;
-  $('colList').hidden = !open;
-  $('colArrow').setAttribute('aria-expanded', open);
-};
-$('allCols').onchange = () => setViewCols(viewCols().length ? [] : allViewCols());
 $('colList').onchange = e => {
   const i = +e.target.value;
   setViewCols(e.target.checked ? [...viewCols(), i] : viewCols().filter(c => c !== i));
   $('colList').querySelector(`input[value="${i}"]`).focus();
 };
-$('viewMenu').addEventListener('change', e => {
-  const part = e.target.dataset.part; if (!part) return;
-  parts[part] = e.target.checked;
-  try { localStorage.setItem('csvtodo:parts', JSON.stringify(parts)); } catch {}
-  paintParts();
-});
 document.addEventListener('pointerdown', e => { if (!$('view').contains(e.target)) openView(false); });
 $('view').addEventListener('keydown', e => { if (e.key === 'Escape') { openView(false); $('viewBtn').focus(); } });
 
