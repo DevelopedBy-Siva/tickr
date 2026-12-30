@@ -57,6 +57,7 @@ Notes are saved in your CSV in `__tickr_note__`, which is added when you save yo
 
 ## Features
 
+- Open a single `.csv` file or an entire folder (recursively), see each CSV's live status and progress bar, filter/sort files, and switch between them.
 - Works with any CSV (comma, tab or semicolon separated). No fixed column names.
 - Three tracking styles: **Checklist**, **Review** (Pass / Fail / Flag), and **Custom stages**.
 - Slide-over side panel combining row details, status controls, and Markdown notes.

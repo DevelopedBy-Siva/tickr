@@ -134,20 +134,22 @@
   .search svg { position:absolute; left:13px; top:9px; width:22px; height:22px; stroke:var(--muted); pointer-events:none; }
 
   /* home */
-  main:has(#actions[hidden]):has(#setup[hidden]) { padding-top:clamp(36px,7vh,76px); }
+  main:has(#actions[hidden]):has(#setup[hidden]):has(#folderView[hidden]) { padding-top:clamp(36px,7vh,76px); }
   main:has(#actions:not([hidden])) > h1, main:has(#actions:not([hidden])) > .sub,
-  main:has(#setup:not([hidden])) > h1, main:has(#setup:not([hidden])) > .sub { display:none; }
+  main:has(#setup:not([hidden])) > h1, main:has(#setup:not([hidden])) > .sub,
+  main:has(#folderView:not([hidden])) > h1, main:has(#folderView:not([hidden])) > .sub { display:none; }
   main > h1, main > .sub { text-align:center; }
-  main > h1 { font-size:clamp(28px,5vw,42px); line-height:1.15; margin-bottom:10px; }
+  main > h1 { font-size:clamp(28px,5vw,42px); line-height:1.15; margin-bottom:8px; }
+  main > .sub { margin:0 0 32px; }
   .home {
     display:flex; flex-direction:column; align-items:center; text-align:center;
-    gap:10px; padding:8px 16px 24px; border:2px dashed transparent; border-radius:20px;
+    gap:0; padding:0 16px 32px; border:2px dashed transparent; border-radius:20px;
     transition:border-color .15s, background .15s;
   }
-  .home.over { border-color:var(--accent-ink); background:var(--accent-soft); }
+  .home.over .dropzone { border-color:var(--accent-ink); background:var(--accent-soft); }
   /* interactive round-trip hero demo */
-  .hero-stage { width:100%; max-width:800px; margin:0 auto 20px; text-align:left; }
-  .hero-bar { display:flex; align-items:center; justify-content:center; margin-bottom:12px; }
+  .hero-stage { width:100%; max-width:800px; margin:0 auto 40px; text-align:left; }
+  .hero-bar { display:flex; align-items:center; justify-content:center; margin-bottom:16px; }
   .hero-nav { position:relative; display:inline-flex; align-items:center; justify-content:center; }
   .hero-tabs { display:inline-flex; gap:4px; padding:3px; background:var(--surface-2); border-radius:999px; }
   .hero-tabs button {
@@ -294,12 +296,12 @@
   .src-btn:hover { color:var(--accent-ink); border-color:var(--accent-ink); background:var(--accent-soft); }
   .src-btn svg { width:18px; height:18px; flex:none; }
   .src-dot { width:7px; height:7px; border-radius:50%; background:var(--ok); flex:none; }
-  .hint { margin:2px 0 0; font-size:13px; color:var(--muted); }
+  .hint { margin:12px 0 0; font-size:13px; color:var(--muted); }
 
   /* sample csv strip */
   .samples {
     display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px;
-    margin-top:12px; font-size:13px; color:var(--muted);
+    margin-top:32px; font-size:13px; color:var(--muted);
   }
   .sample-chip {
     display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px;
@@ -310,7 +312,7 @@
   .sample-chip:hover span { color:var(--accent-ink); opacity:.85; }
 
   /* recent */
-  .recent { width:100%; max-width:540px; margin-top:22px; padding:6px 8px; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+  .recent { width:100%; max-width:560px; margin-top:40px; padding:6px 8px; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
   .recent h2 { margin:0; padding:8px 10px 4px; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
   .recent-row { display:flex; align-items:center; gap:4px; border-top:1px solid var(--line); }
   .recent-row:first-child { border-top:0; }
@@ -386,7 +388,7 @@
   .setup-btns { display:flex; align-items:center; gap:8px; margin-left:auto; }
 
   /* file header (screen 3) */
-  .filehead { display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap; }
+  .filehead { display:flex; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
   .filehead-title { display:flex; align-items:center; gap:10px; flex:1 1 220px; min-width:0; }
   .filehead h2 { margin:0; font-family:"Bricolage Grotesque",Figtree,sans-serif; font-size:22px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .sync-pill {
@@ -423,21 +425,22 @@
   #viewMenu input { flex:none; margin:0; accent-color:var(--accent); }
 
   /* progress summary */
-  .summary { margin:4px 0 22px; }
+  .summary { margin:0 0 24px; }
   .status { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:8px; color:var(--text); }
   .status-left { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
-  #progText { font-size:28px; font-weight:700; letter-spacing:-.5px; }
+  #progText, #folderProgText { font-size:28px; font-weight:700; letter-spacing:-.5px; }
   .breakdown { display:inline-flex; align-items:center; gap:10px; font-family:Figtree,sans-serif; font-size:13px; font-weight:500; color:var(--muted); }
   .b-pass { color:var(--ok); }
   .b-fail { color:var(--err); }
   .b-flag { color:var(--warn); }
-  #pct { font-size:19px; font-weight:600; color:var(--accent-ink); }
+  #pct, #folderPct { font-size:19px; font-weight:600; color:var(--accent-ink); }
   .track { display:flex; height:10px; border-radius:99px; background:var(--surface-2); overflow:hidden; }
   .fill { height:100%; width:0; background:var(--accent-ink); transition:width .25s ease; }
   .fill.ok { background:var(--ok); }
   .fill.err { background:var(--err); }
   .fill.warn { background:var(--star); }
-  .summary.complete #progText, .summary.complete #pct { color:var(--ok); }
+  .summary.complete #progText, .summary.complete #pct,
+  .summary.complete #folderProgText, .summary.complete #folderPct { color:var(--ok); }
   .summary.complete .fill.main-fill { background:var(--ok); }
 
   /* board & toolbar */
@@ -469,7 +472,7 @@
   }
   .dd:has(#filterCol) { --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 7h16M7 12h10M10 17h4'/%3E%3C/svg%3E"); }
   .dd:has(#filterVal) .dd-btn::before, .dd:has(#pageSize) .dd-btn::before { content:none; }
-  .dd:has(#sort) { --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4'/%3E%3C/svg%3E"); }
+  .dd:has(#sort), .dd:has(#folderSort) { --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4'/%3E%3C/svg%3E"); }
   #viewBtn { --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4'/%3E%3C/svg%3E"); width:38px; height:38px; padding:0; display:grid; place-items:center; border-color:transparent; background:transparent; color:var(--muted); }
   #viewBtn:hover { background:var(--surface-2); color:var(--text); }
   .dd-menu {
@@ -813,6 +816,79 @@
   .picker-dialog-bg { z-index:40 !important; }
   .picker-dialog { z-index:41 !important; max-width:calc(100vw - 24px); max-height:calc(100dvh - 24px); }
 
+/* folder view */
+  .folder-view { width:100%; }
+  .folder-view.over .board { border-color:var(--accent-ink); box-shadow:0 0 0 3px var(--accent-soft); }
+  .folder-head-icon {
+    flex:none; width:34px; height:34px; border-radius:9px; display:grid; place-items:center;
+    background:var(--accent-soft); color:var(--accent-ink);
+  }
+  .folder-head-icon svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .folder-back {
+    flex:none; display:inline-flex; align-items:center; gap:5px; height:30px; padding:0 10px 0 8px;
+    border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--muted);
+    font-size:13px; font-weight:500; max-width:200px;
+  }
+  .folder-back:hover { color:var(--accent-ink); border-color:var(--accent-ink); background:var(--accent-soft); }
+  .folder-back span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .folder-back svg { width:14px; height:14px; flex:none; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .folder-list { list-style:none; margin:0; padding:0; }
+  .folder-list > li {
+    border-bottom:1px solid var(--line); transition:background .12s;
+  }
+  .folder-list > li:last-child { border-bottom:0; }
+  .folder-list > li.none {
+    display:flex; justify-content:center; align-items:center; flex-direction:column; gap:10px;
+    text-align:center; color:var(--muted); padding:40px 20px;
+  }
+  .folder-row {
+    width:100%; height:auto; display:flex; align-items:center; gap:13px; padding:13px 16px;
+    border:0; border-radius:0; background:transparent; text-align:left; font-weight:400;
+  }
+  .folder-row:hover { background:var(--surface-2); }
+  .folder-row-ico {
+    flex:none; width:34px; height:34px; border-radius:9px; display:grid; place-items:center;
+    background:var(--surface-2); color:var(--muted);
+  }
+  .folder-row-ico svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .folder-row-ico.completed { background:var(--ok-soft); color:var(--ok); }
+  .folder-row-ico.in_progress { background:var(--accent-soft); color:var(--accent-ink); }
+  .folder-row-ico.error { background:var(--err-soft); color:var(--err); }
+  .folder-row-body { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:4px; }
+  .folder-row-title {
+    display:flex; align-items:baseline; gap:2px; min-width:0;
+    font-size:14.5px; font-weight:600; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .folder-row-dir { font-weight:400; color:var(--muted); }
+  .folder-row-sub {
+    display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; font-size:12.5px; color:var(--muted);
+  }
+  .folder-mini-track {
+    width:100%; max-width:240px; height:5px; border-radius:99px; background:var(--surface-2); overflow:hidden; display:flex; margin-top:2px;
+  }
+  .folder-mini-track > span { height:100%; transition:width .2s ease; }
+  .folder-mini-track .fm-main { background:var(--accent-ink); }
+  .folder-mini-track .fm-ok { background:var(--ok); }
+  .folder-mini-track .fm-err { background:var(--err); }
+  .folder-mini-track .fm-warn { background:var(--star); }
+  .folder-row-right { flex:none; display:flex; align-items:center; gap:10px; }
+  .folder-status {
+    flex:none; font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:999px;
+    background:var(--surface-2); color:var(--muted); white-space:nowrap;
+  }
+  .folder-status.completed { background:var(--ok-soft); color:var(--ok); }
+  .folder-status.in_progress { background:var(--accent-soft); color:var(--accent-ink); }
+  .folder-status.error { background:var(--err-soft); color:var(--err); }
+  .folder-chev { color:var(--muted); font-size:18px; line-height:1; }
+  .folder-note { margin:10px 4px 0; font-size:12.5px; color:var(--muted); text-align:center; }
+  .folder-refresh-btn { display:inline-flex; align-items:center; gap:6px; }
+  .folder-refresh-btn svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  @media (max-width:640px) {
+    .folder-row { padding:12px; gap:10px; }
+    .folder-mini-track { max-width:160px; }
+    .folder-row-right { gap:6px; }
+  }
+
   /* toast */
   .toast {
     position:fixed; left:50%; bottom:24px; transform:translate(-50%, 20px); opacity:0; pointer-events:none;
@@ -834,15 +910,54 @@
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
 </style>
 <style>
-/* Open CSV as the main action */
-.home-cta { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; max-width:340px; margin:12px auto 0; gap:10px; }
-#browseBtn { grid-column:1/-1; height:48px; font-size:15.5px; box-shadow:0 4px 18px rgba(91,61,245,.4); transition:transform .15s, box-shadow .15s; }
-#browseBtn svg { width:18px; height:18px; }
-#browseBtn:hover { transform:translateY(-2px); box-shadow:0 7px 22px rgba(91,61,245,.5); }
-.home-cta .src-btn { height:40px; padding:0 12px; box-shadow:none; background:transparent; }
-.home-cta .src-btn:hover { background:var(--accent-soft); }
-.samples { margin-top:20px; opacity:.8; }
-@media (prefers-reduced-motion:reduce) { #browseBtn { transition:none; } #browseBtn:hover { transform:none; } }
+/* Drop zone + single primary action (compact M3 proportions) */
+.dropzone {
+  width:100%; max-width:440px; margin:0 auto; padding:20px 24px;
+  display:flex; flex-direction:column; align-items:center; gap:12px;
+  border:1.5px dashed var(--line); border-radius:14px; background:var(--surface);
+  transition:border-color .15s, background .15s;
+}
+:root[data-theme="dark"] .dropzone { border-color:#4c5056; background:rgba(255,255,255,.02); }
+.dropzone-title {
+  margin:0; font-size:14.5px; font-weight:500; letter-spacing:-.05px; color:var(--muted);
+}
+#browseBtn {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  height:40px; padding:0 22px; font-size:14px; font-weight:600; border-radius:999px; white-space:nowrap;
+  box-shadow:0 2px 10px rgba(91,61,245,.28); transition:transform .15s, box-shadow .15s, filter .15s;
+}
+#browseBtn svg { width:17px; height:17px; flex:none; stroke:currentColor; fill:none; }
+#browseBtn:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(91,61,245,.38); }
+
+.open-from {
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
+  gap:8px; margin-top:16px; max-width:520px; font-size:12.5px; color:var(--muted);
+}
+.open-from-lbl { margin-right:4px; font-weight:500; white-space:nowrap; }
+.open-from-btn {
+  display:inline-flex; align-items:center; gap:7px; height:38px; padding:0 14px;
+  border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--text);
+  font-size:13.5px; font-weight:500; white-space:nowrap;
+  transition:background .15s, border-color .15s, color .15s;
+}
+:root[data-theme="dark"] .open-from-btn { background:#2d2f33; border-color:#45484e; }
+.open-from-btn:hover { background:var(--accent-soft); border-color:var(--accent-ink); color:var(--accent-ink); }
+.open-from-btn svg { width:16px; height:16px; flex:none; color:var(--muted); stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; transition:color .15s; }
+.open-from-btn:hover svg { color:var(--accent-ink); }
+.open-from-btn svg.gh-fill { fill:currentColor; stroke:none; width:15px; height:15px; }
+.samples { margin-top:32px; opacity:.8; }
+@media (max-width:480px) {
+  main > .sub { margin-bottom:24px; }
+  .hero-stage { margin-bottom:32px; }
+  .dropzone { padding:18px 16px; }
+  .open-from-lbl { flex-basis:100%; margin:0 0 2px; }
+  .samples { margin-top:24px; }
+  .recent { margin-top:32px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #browseBtn { transition:none; }
+  #browseBtn:hover { transform:none; }
+}
 </style>
 </head>
 <body>
@@ -920,23 +1035,31 @@
       </div>
     </div>
 
-    <div class="home-cta" role="group" aria-label="Open a CSV file">
+    <div class="dropzone" role="region" aria-label="Open a CSV file or folder">
+      <p class="dropzone-title">Drop a .csv file or folder here</p>
       <button type="button" class="primary" id="browseBtn">
-        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-        Open CSV
+        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        Choose CSV file
       </button>
-      <button type="button" class="src-btn" id="ghOpenBtn">
-        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-        GitHub Repo
+    </div>
+
+    <div class="open-from" role="group" aria-label="Other ways to open">
+      <span class="open-from-lbl">Or open from</span>
+      <button type="button" class="open-from-btn" id="folderBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        Folder
+      </button>
+      <button type="button" class="open-from-btn" id="ghOpenBtn">
+        <svg class="gh-fill" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
         <span class="src-dot" id="ghConnDot" hidden aria-label="Connected"></span>
       </button>
-      <button type="button" class="src-btn" id="driveOpenBtn">
-        <svg viewBox="0 0 87.3 78" aria-hidden="true"><path d="M6.6 66.85l3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8H0c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="M43.65 25L29.9 1.2c-1.35.8-2.5 1.9-3.3 3.3L1.2 48.5A9.06 9.06 0 0 0 0 53h27.5z" fill="#00ac47"/><path d="M73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5H59.8l5.85 11.5z" fill="#ea4335"/><path d="M43.65 25L57.4 1.2C56.05.4 54.5 0 52.9 0H34.4c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="M59.8 53H27.5L13.75 76.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="M73.4 26.5l-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3L43.65 25 59.8 53h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg>
+      <button type="button" class="open-from-btn" id="driveOpenBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l6 10.5L18 19H6l-3-5.5L9 3z"/><path d="M9 3l6 10.5M3 13.5h18"/></svg>
         Google Drive
         <span class="src-dot" id="driveConnDot" hidden aria-label="Connected"></span>
       </button>
     </div>
-    <p class="hint">or drop a .csv file anywhere</p>
     <p class="hint" id="saveNote" hidden>In this browser, use Download CSV to save changes to a file.</p>
 
     <div class="samples" aria-label="Try a sample CSV">
@@ -951,6 +1074,63 @@
       <div id="recentList"></div>
     </section>
   </div>
+
+  <!-- Screen 1b: Folder view -->
+  <section class="folder-view" id="folderView" hidden aria-labelledby="folderName">
+    <div class="filehead">
+      <div class="filehead-title">
+        <span class="folder-head-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        </span>
+        <h2 id="folderName"></h2>
+        <span class="sync-pill" id="folderSyncPill"><span class="sync-dot"></span><span id="folderSyncText"></span></span>
+      </div>
+      <button type="button" class="text folder-refresh-btn" id="folderRefreshBtn" title="Rescan folder for changes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Refresh
+      </button>
+      <button type="button" class="text" id="folderOpenCsvBtn">Open CSV</button>
+      <button type="button" class="primary" id="folderSwitchBtn">Change folder</button>
+    </div>
+
+    <div class="summary" id="folderSummary">
+      <div class="status">
+        <div class="status-left">
+          <span id="folderProgText"></span>
+          <span class="breakdown" id="folderBreakdown" hidden></span>
+        </div>
+        <span id="folderPct"></span>
+      </div>
+      <div class="track" role="progressbar" aria-label="Folder progress" aria-valuemin="0" aria-valuemax="100" id="folderBar">
+        <div class="fill ok" id="folderFillDone"></div>
+        <div class="fill main-fill" id="folderFillProg"></div>
+      </div>
+    </div>
+
+    <div class="board">
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" id="folderSearch" placeholder="Filter CSV files ( / )" aria-label="Filter CSV files">
+        </div>
+        <select id="folderSort" aria-label="Sort files">
+          <option value="name:a">Name ↑</option>
+          <option value="name:d">Name ↓</option>
+          <option value="pct:d">Progress ↓</option>
+          <option value="pct:a">Progress ↑</option>
+          <option value="status:a">Status</option>
+        </select>
+        <div class="tabs" id="folderTabs" role="group" aria-label="Filter files by status">
+          <button type="button" data-fv="all" aria-pressed="true">All<span class="tab-cnt" data-fcnt="all"></span></button>
+          <button type="button" data-fv="in_progress" aria-pressed="false">In progress<span class="tab-cnt" data-fcnt="in_progress"></span></button>
+          <button type="button" data-fv="completed" aria-pressed="false">Completed<span class="tab-cnt" data-fcnt="completed"></span></button>
+          <button type="button" data-fv="not_started" aria-pressed="false">Not started<span class="tab-cnt" data-fcnt="not_started"></span></button>
+        </div>
+      </div>
+      <ul class="folder-list" id="folderList"></ul>
+    </div>
+    <p class="folder-note" id="folderTruncNote" hidden></p>
+  </section>
 
   <!-- Screen 2: Customize card -->
   <section class="setup-wrap" id="setup" hidden aria-labelledby="setupTitle">
@@ -1028,6 +1208,10 @@
   <!-- Screen 3: Workspace -->
   <div class="filehead" id="actions" hidden>
     <div class="filehead-title">
+      <button type="button" class="folder-back" id="folderBackBtn" hidden title="Back to folder">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        <span id="folderBackName"></span>
+      </button>
       <h2 id="fileName"></h2>
       <button type="button" class="sync-pill" id="syncPill" disabled><span class="sync-dot"></span><span id="syncText"></span></button>
     </div>
@@ -1037,7 +1221,8 @@
       <div id="downloadMenu" role="group" aria-label="More options" hidden>
         <button type="button" id="colsBtn">Customize workspace…</button>
         <button type="button" id="inspectBtn">Inspect CSV &amp; columns</button>
-        <div class="menu-label">Open from cloud</div>
+        <div class="menu-label">Open</div>
+        <button type="button" id="menuFolderBtn">Open folder…</button>
         <button type="button" id="menuGhBtn">GitHub Repo…</button>
         <button type="button" id="menuDriveBtn">Google Drive…</button>
         <div class="menu-label">Download CSV</div>
@@ -1428,6 +1613,9 @@ const ADDED_COL = '__tickr_added__';
 const HIDDEN_COL = '__tickr_hidden__';
 const STATUS_COL = '__tickr_status__';
 const hasFS = 'showOpenFilePicker' in window;
+const hasDirFS = 'showDirectoryPicker' in window;
+const FOLDER_MAX_FILES = 250;
+const FOLDER_MAX_DEPTH = 5;
 
 const SAMPLES = {
   prep: {
@@ -1494,6 +1682,9 @@ let focusedRow = null;
 let sheetRow = null, noteSaved = '';
 let previewState = { done: false, status: '' };
 let pendingSampleMeta = null;
+let folderCtx = null; // { name, dirHandle, readOnly, entries: [{ name, path, handle, file, text, size, stats }], truncated }
+let activeFolderEntry = null;
+let folderShowMode = 'all';
 
 function ensureCol(name) {
   let i = header.findIndex(h => h.toLowerCase() === name);
@@ -1645,6 +1836,7 @@ function goHome() {
   $('actions').hidden = true;
   $('app').hidden = true;
   $('setup').hidden = true;
+  $('folderView').hidden = true;
   $('topLine').hidden = true;
   $('keysBtn').hidden = true;
   $('drop').hidden = false;
@@ -1785,6 +1977,7 @@ function openSetup(fromWorkspace = true) {
   $('setupMeta').textContent = `${fileName} · ${rows.length} ${rows.length === 1 ? 'row' : 'rows'} · ${cols.length} ${cols.length === 1 ? 'column' : 'columns'}`;
   $('setupCancelBtn').hidden = !fromWorkspace;
   $('setupBackBtn').hidden = fromWorkspace;
+  $('setupBackBtn').textContent = (folderCtx && activeFolderEntry) ? 'Back to folder' : 'Change file';
   $('applyBtn').textContent = fromWorkspace ? 'Save changes' : 'Open list';
 
   previewState = { done: false, status: '' };
@@ -1792,6 +1985,7 @@ function openSetup(fromWorkspace = true) {
 
   heroStopAuto();
   $('drop').hidden = true;
+  $('folderView').hidden = true;
   $('actions').hidden = true;
   $('app').hidden = true;
   $('topLine').hidden = true;
@@ -1874,7 +2068,10 @@ $('customStages').addEventListener('input', renderSetupPreview);
 $('modeGroup').addEventListener('click', e => {
   const b = e.target.closest('button'); if (b) setSetupMode(b.dataset.mode);
 });
-$('setupBackBtn').onclick = goHome;
+$('setupBackBtn').onclick = () => {
+  if (folderCtx && activeFolderEntry) showFolderView();
+  else goHome();
+};
 $('setupCancelBtn').onclick = () => {
   $('setup').hidden = true;
   $('actions').hidden = false;
@@ -1902,9 +2099,20 @@ function applyCfg() {
   heroStopAuto();
   $('setup').hidden = true;
   $('drop').hidden = true;
+  $('folderView').hidden = true;
   $('actions').hidden = false;
   $('app').hidden = false;
   $('keysBtn').hidden = false;
+
+  const inFolder = Boolean(folderCtx && activeFolderEntry);
+  $('folderBackBtn').hidden = !inFolder;
+  if (inFolder) {
+    $('folderBackName').textContent = folderCtx.name;
+    $('folderBackBtn').title = `Back to ${folderCtx.name}`;
+    $('fileName').title = activeFolderEntry.path || fileName;
+  } else {
+    $('fileName').title = fileName;
+  }
 
   const filterable = [...new Set([cfg.badge, ...cfg.shown].filter(i => i >= 0 && i !== cfg.main))];
   $('filterCol').innerHTML = '<option value="-1">Filter</option>' +
@@ -1974,7 +2182,13 @@ function computeDirtyCount(cleanText, currentText) {
 
 async function save(silent) {
   const text = serialize();
-  remember(text);
+  if (folderCtx && activeFolderEntry) {
+    if (!activeFolderEntry.handle || folderCtx.readOnly) activeFolderEntry.text = text;
+    activeFolderEntry.stats = computeStatsFromLoadedState(activeFolderEntry.size || text.length);
+    rememberFolder();
+  } else {
+    remember(text);
+  }
   try { localStorage.setItem('csvtodo:backup', JSON.stringify({ name: fileName, text, source: fileSource })); } catch {}
 
   if (fileSource === 'github' && cloudRef?.type === 'github') {
@@ -2008,6 +2222,8 @@ async function useHandle(h) {
   if (!isCsv(h.name)) return;
   if (!confirmLeaveCloud()) return;
   if ((await h.requestPermission({ mode: 'readwrite' })) !== 'granted') return toast('Write permission was denied.', true);
+  folderCtx = null;
+  activeFolderEntry = null;
   cloudRef = null;
   handle = h;
   try { await idbSet('handle', h); } catch {}
@@ -2034,6 +2250,7 @@ async function openPicker() {
     inp.type = 'file'; inp.accept = '.csv,text/csv';
     inp.onchange = async () => {
       const f = inp.files[0]; if (!f || !isCsv(f.name)) return;
+      folderCtx = null; activeFolderEntry = null; cloudRef = null;
       handle = null; pendingSampleMeta = null;
       load(await f.text(), f.name, 'local');
     };
@@ -2041,13 +2258,491 @@ async function openPicker() {
   }
 }
 
+// ---------- folder support ----------
+function formatBytes(n) {
+  if (!n || n <= 0) return '';
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${Math.max(1, Math.round(n / 1024))} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function getSavedCfgForHeader(hdr) {
+  try {
+    const key = 'csvtodo:cfg:' + hdr.filter(h => !/^__tickr_/i.test(h)).join('|');
+    const c = JSON.parse(localStorage.getItem(key));
+    if (c && c.main < hdr.length) {
+      c.mode = c.mode || 'checklist';
+      c.customStatuses = Array.isArray(c.customStatuses) && c.customStatuses.length >= 2
+        ? c.customStatuses : null;
+      return c;
+    }
+  } catch {}
+  return null;
+}
+
+function computeStatsFromParsed(hdr, dataRows, size = 0) {
+  const findCol = nm => hdr.findIndex(h => h.toLowerCase() === nm);
+  const dIdx = findCol(DONE_COL);
+  const sIdx = findCol(STATUS_COL);
+  const hIdx = findCol(HIDDEN_COL);
+  const iIdx = findCol(IMP_COL);
+  const savedCfg = getSavedCfgForHeader(hdr);
+  const counted = dataRows.filter(r => hIdx < 0 || (r[hIdx] || '').trim() !== '1');
+  const total = counted.length;
+  const hidden = dataRows.length - total;
+  const starred = iIdx >= 0 ? counted.filter(r => (r[iIdx] || '').trim() === '1').length : 0;
+
+  let mode = savedCfg?.mode || null;
+  if (!mode) {
+    if (sIdx >= 0) {
+      const vals = [...new Set(dataRows.map(r => (r[sIdx] || '').trim()).filter(Boolean))];
+      if (vals.length && vals.every(v => ['pass', 'fail', 'flag'].includes(v))) mode = 'review';
+      else if (vals.length) mode = 'custom';
+      else mode = 'checklist';
+    } else {
+      mode = 'checklist';
+    }
+  }
+
+  let done = 0, inProg = 0, pass = 0, fail = 0, flag = 0;
+  let progressText = '';
+  if (mode === 'review') {
+    pass = sIdx >= 0 ? counted.filter(r => (r[sIdx] || '').trim() === 'pass').length : 0;
+    fail = sIdx >= 0 ? counted.filter(r => (r[sIdx] || '').trim() === 'fail').length : 0;
+    flag = sIdx >= 0 ? counted.filter(r => (r[sIdx] || '').trim() === 'flag').length : 0;
+    done = pass + fail + flag;
+    progressText = `${done} of ${total} reviewed`;
+  } else if (mode === 'custom') {
+    const stages = savedCfg?.customStatuses;
+    if (stages && stages.length >= 2) {
+      const last = stages[stages.length - 1];
+      done = sIdx >= 0 ? counted.filter(r => (r[sIdx] || '').trim() === last).length : 0;
+      inProg = sIdx >= 0 ? counted.filter(r => {
+        const v = (r[sIdx] || '').trim();
+        return v !== '' && v !== last;
+      }).length : 0;
+      progressText = `${done} of ${total} ${last.toLowerCase()}`;
+    } else {
+      done = dIdx >= 0 ? counted.filter(r => (r[dIdx] || '').trim() === '1').length : 0;
+      inProg = sIdx >= 0 ? counted.filter(r => {
+        const v = (r[sIdx] || '').trim();
+        return v !== '' && (dIdx < 0 || (r[dIdx] || '').trim() !== '1');
+      }).length : 0;
+      progressText = `${done} of ${total} done`;
+    }
+  } else {
+    done = dIdx >= 0 ? counted.filter(r => (r[dIdx] || '').trim() === '1').length : 0;
+    progressText = `${done} of ${total} done`;
+  }
+
+  let status = 'not_started';
+  if (total === 0) { status = 'empty'; progressText = '0 rows'; }
+  else if (done === total) status = 'completed';
+  else if (done > 0 || inProg > 0) status = 'in_progress';
+
+  const pct = total ? Math.round(done / total * 100) : 0;
+  const dataColCount = hdr.filter(h => !/^__tickr_/i.test(h)).length;
+  return { status, mode, total, done, inProg, pass, fail, flag, hidden, starred, pct, progressText, cols: dataColCount, size };
+}
+
+function computeCsvStats(text, size = 0) {
+  const clean = text.replace(/^\uFEFF/, '');
+  const d = detectDelim(clean);
+  const parsed = parseCSV(clean, d);
+  if (!parsed.length) {
+    return { status: 'empty', mode: 'checklist', total: 0, done: 0, inProg: 0, pass: 0, fail: 0, flag: 0, hidden: 0, starred: 0, pct: 0, progressText: 'Empty file', cols: 0, size };
+  }
+  const hdr = parsed[0].map(h => h.trim());
+  const dataRows = parsed.slice(1);
+  return computeStatsFromParsed(hdr, dataRows, size || text.length);
+}
+
+function computeStatsFromLoadedState(size = 0) {
+  return computeStatsFromParsed(header, rows, size);
+}
+
+async function scanDirHandle(dirHandle, prefix = '', depth = 0, out = [], state = { truncated: false }) {
+  if (depth > FOLDER_MAX_DEPTH || out.length >= FOLDER_MAX_FILES) {
+    state.truncated = true;
+    return out;
+  }
+  for await (const [name, entry] of dirHandle.entries()) {
+    if (name.startsWith('.') || name === 'node_modules') continue;
+    const relPath = prefix ? `${prefix}/${name}` : name;
+    if (entry.kind === 'file' && /\.csv$/i.test(name)) {
+      out.push({ name, path: relPath, handle: entry, file: null, text: null, size: 0, stats: null });
+    } else if (entry.kind === 'directory') {
+      await scanDirHandle(entry, relPath, depth + 1, out, state);
+    }
+    if (out.length >= FOLDER_MAX_FILES) { state.truncated = true; break; }
+  }
+  return out;
+}
+
+async function readFolderEntriesStats(entries) {
+  const chunkSize = 8;
+  for (let i = 0; i < entries.length; i += chunkSize) {
+    const chunk = entries.slice(i, i + chunkSize);
+    await Promise.all(chunk.map(async entry => {
+      try {
+        let text = entry.text;
+        let size = entry.size || 0;
+        if (text === null && entry.handle) {
+          const f = await entry.handle.getFile();
+          size = f.size;
+          text = await f.text();
+        } else if (text === null && entry.file) {
+          size = entry.file.size;
+          text = await entry.file.text();
+        }
+        entry.size = size;
+        entry.stats = computeCsvStats(text || '', size);
+      } catch (err) {
+        entry.stats = {
+          status: 'error', mode: 'checklist', total: 0, done: 0, inProg: 0,
+          pass: 0, fail: 0, flag: 0, hidden: 0, starred: 0, pct: 0,
+          progressText: err?.message || 'Could not read file', cols: 0, size: entry.size || 0
+        };
+      }
+    }));
+  }
+}
+
+async function useFolderHandle(dirHandle) {
+  if (!confirmLeaveCloud()) return;
+  let perm = await dirHandle.queryPermission({ mode: 'readwrite' });
+  if (perm !== 'granted') perm = await dirHandle.requestPermission({ mode: 'readwrite' });
+  let readOnly = perm !== 'granted';
+  if (readOnly) {
+    let readPerm = await dirHandle.queryPermission({ mode: 'read' });
+    if (readPerm !== 'granted') readPerm = await dirHandle.requestPermission({ mode: 'read' });
+    if (readPerm !== 'granted') return toast('Permission to access this folder was denied.', true);
+    toast('Opened folder in read-only mode. Download CSV to keep edits.', true);
+  }
+  cloudRef = null;
+  handle = null;
+  activeFolderEntry = null;
+  folderShowMode = 'all';
+  $('folderSearch').value = '';
+  const state = { truncated: false };
+  folderCtx = { name: dirHandle.name, dirHandle, readOnly, entries: [], truncated: false };
+  showFolderView(true);
+  try {
+    const entries = await scanDirHandle(dirHandle, '', 0, [], state);
+    entries.sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true, sensitivity: 'base' }));
+    folderCtx.entries = entries;
+    folderCtx.truncated = state.truncated;
+    await readFolderEntriesStats(entries);
+    rememberFolder();
+    renderFolderView();
+  } catch (err) {
+    toast('Could not read folder: ' + err.message, true);
+    renderFolderView();
+  }
+}
+
+async function openReadOnlyFolder(name, entries, truncated = false) {
+  if (!confirmLeaveCloud()) return;
+  cloudRef = null;
+  handle = null;
+  activeFolderEntry = null;
+  folderShowMode = 'all';
+  $('folderSearch').value = '';
+  entries.sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true, sensitivity: 'base' }));
+  folderCtx = { name: name || 'Folder', dirHandle: null, readOnly: true, entries, truncated };
+  showFolderView(true);
+  await readFolderEntriesStats(entries);
+  renderFolderView();
+}
+
+async function openFolderPicker() {
+  if (!confirmLeaveCloud()) return;
+  if (hasDirFS) {
+    try {
+      const dirHandle = await showDirectoryPicker({ mode: 'readwrite' });
+      await useFolderHandle(dirHandle);
+    } catch (e) { if (e.name !== 'AbortError') toast(e.message, true); }
+  } else {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.webkitdirectory = true;
+    inp.multiple = true;
+    inp.onchange = async () => {
+      const files = [...(inp.files || [])].filter(f => /\.csv$/i.test(f.name));
+      if (!files.length) return toast('No .csv files found in that folder.', true);
+      const firstRel = files[0].webkitRelativePath || '';
+      const folderName = firstRel.includes('/') ? firstRel.split('/')[0] : 'Folder';
+      let truncated = false;
+      const keep = files.length > FOLDER_MAX_FILES ? (truncated = true, files.slice(0, FOLDER_MAX_FILES)) : files;
+      const entries = keep.map(f => {
+        const rel = f.webkitRelativePath || f.name;
+        const stripped = rel.includes('/') ? rel.split('/').slice(1).join('/') : rel;
+        return { name: f.name, path: stripped || f.name, handle: null, file: f, text: null, size: f.size, stats: null };
+      });
+      await openReadOnlyFolder(folderName, entries, truncated);
+    };
+    inp.click();
+  }
+}
+
+async function refreshFolderView() {
+  if (!folderCtx) return;
+  if (folderCtx.dirHandle) {
+    const state = { truncated: false };
+    $('folderList').innerHTML = '<li class="none">Scanning folder…</li>';
+    try {
+      await saving;
+      const entries = await scanDirHandle(folderCtx.dirHandle, '', 0, [], state);
+      entries.sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true, sensitivity: 'base' }));
+      folderCtx.entries = entries;
+      folderCtx.truncated = state.truncated;
+      await readFolderEntriesStats(entries);
+      rememberFolder();
+      renderFolderView();
+      toast('Folder refreshed');
+    } catch (err) {
+      toast('Could not refresh folder: ' + err.message, true);
+      renderFolderView();
+    }
+  } else {
+    await readFolderEntriesStats(folderCtx.entries);
+    renderFolderView();
+    toast('Status updated');
+  }
+}
+
+function showFolderView(loading = false) {
+  if (!folderCtx) return goHome();
+  closeSheet(true);
+  heroStopAuto();
+  $('drop').hidden = true;
+  $('setup').hidden = true;
+  $('actions').hidden = true;
+  $('app').hidden = true;
+  $('topLine').hidden = true;
+  $('keysBtn').hidden = true;
+  $('folderView').hidden = false;
+  $('folderName').textContent = folderCtx.name;
+  document.title = folderCtx.name + ' – Tickr';
+
+  const pill = $('folderSyncPill'), txt = $('folderSyncText');
+  pill.classList.remove('live', 'sample', 'dirty', 'warn', 'err');
+  if (folderCtx.dirHandle && !folderCtx.readOnly) {
+    pill.classList.add('live');
+    txt.textContent = 'Live folder';
+  } else {
+    txt.textContent = 'Read-only · Download to save';
+  }
+  $('folderRefreshBtn').hidden = !folderCtx.dirHandle;
+
+  if (loading) {
+    $('folderProgText').textContent = 'Scanning folder…';
+    $('folderBreakdown').hidden = true;
+    $('folderPct').textContent = '';
+    $('folderFillDone').style.width = '0';
+    $('folderFillProg').style.width = '0';
+    $('folderList').innerHTML = '<li class="none">Loading CSV files…</li>';
+  } else {
+    renderFolderView();
+  }
+}
+
+function renderFolderView() {
+  if (!folderCtx) return;
+  const entries = folderCtx.entries || [];
+  const totalFiles = entries.length;
+  const completedN = entries.filter(e => e.stats?.status === 'completed').length;
+  const inProgN = entries.filter(e => e.stats?.status === 'in_progress').length;
+  const notStartedN = entries.filter(e => e.stats?.status === 'not_started').length;
+  const totalRows = entries.reduce((sum, e) => sum + (e.stats?.total || 0), 0);
+  const doneRows = entries.reduce((sum, e) => sum + (e.stats?.done || 0), 0);
+
+  const setFcnt = (v, n) => {
+    const el = $('folderTabs').querySelector(`[data-fcnt="${v}"]`);
+    if (el) el.textContent = n ? ` (${n})` : '';
+  };
+  setFcnt('all', totalFiles);
+  setFcnt('in_progress', inProgN);
+  setFcnt('completed', completedN);
+  setFcnt('not_started', notStartedN);
+  $('folderTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.fv === folderShowMode));
+
+  const pct = totalFiles ? Math.round(completedN / totalFiles * 100) : 0;
+  $('folderProgText').textContent = totalFiles
+    ? `${completedN} of ${totalFiles} ${totalFiles === 1 ? 'file' : 'files'} completed`
+    : 'No CSV files found';
+  $('folderPct').textContent = totalFiles ? pct + '%' : '';
+  const brk = $('folderBreakdown');
+  if (totalFiles && totalRows > 0) {
+    brk.hidden = false;
+    const parts = [];
+    if (inProgN) parts.push(`<span style="color:var(--accent-ink)">${inProgN} In progress</span>`);
+    parts.push(`${doneRows} of ${totalRows} rows`);
+    brk.innerHTML = parts.join(' · ');
+  } else {
+    brk.hidden = true;
+  }
+  $('folderFillDone').style.width = (totalFiles ? completedN / totalFiles * 100 : 0) + '%';
+  $('folderFillProg').style.width = (totalFiles ? inProgN / totalFiles * 100 : 0) + '%';
+  $('folderSummary').classList.toggle('complete', totalFiles > 0 && completedN === totalFiles);
+  $('folderBar').setAttribute('aria-valuenow', pct);
+
+  $('folderTruncNote').hidden = !folderCtx.truncated;
+  if (folderCtx.truncated) {
+    $('folderTruncNote').textContent = `Showing the first ${FOLDER_MAX_FILES} CSV files (max depth ${FOLDER_MAX_DEPTH}).`;
+  }
+
+  const q = $('folderSearch').value.trim().toLowerCase();
+  const sortOrder = { completed: 3, in_progress: 1, not_started: 2, empty: 4, error: 5 };
+  let shown = entries.filter(e => {
+    if (q && !e.path.toLowerCase().includes(q)) return false;
+    if (folderShowMode === 'all') return true;
+    return e.stats?.status === folderShowMode;
+  });
+
+  const so = $('folderSort').value || 'name:a';
+  shown.sort((a, b) => {
+    if (so === 'name:d') return b.path.localeCompare(a.path, undefined, { numeric: true, sensitivity: 'base' });
+    if (so === 'pct:d') return (b.stats?.pct || 0) - (a.stats?.pct || 0) || a.path.localeCompare(b.path, undefined, { numeric: true, sensitivity: 'base' });
+    if (so === 'pct:a') return (a.stats?.pct || 0) - (b.stats?.pct || 0) || a.path.localeCompare(b.path, undefined, { numeric: true, sensitivity: 'base' });
+    if (so === 'status:a') return (sortOrder[a.stats?.status] || 9) - (sortOrder[b.stats?.status] || 9) || a.path.localeCompare(b.path, undefined, { numeric: true, sensitivity: 'base' });
+    return a.path.localeCompare(b.path, undefined, { numeric: true, sensitivity: 'base' });
+  });
+
+  const statusLabels = { completed: 'Completed', in_progress: 'In progress', not_started: 'Not started', empty: 'Empty', error: 'Error' };
+  const fileSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+  const checkSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+  const errSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+
+  if (!entries.length) {
+    $('folderList').innerHTML = `<li class="none">No .csv files found in this folder.<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" data-f-pick>Choose another folder</button><button type="button" data-f-csv>Open a CSV file</button></div></li>`;
+    return;
+  }
+  if (!shown.length) {
+    $('folderList').innerHTML = '<li class="none">No CSV files match your filter.<button type="button" data-f-clear>Clear search and filter</button></li>';
+    return;
+  }
+
+  $('folderList').innerHTML = shown.map(entry => {
+    const idx = entries.indexOf(entry);
+    const st = entry.stats || { status: 'not_started', mode: 'checklist', total: 0, done: 0, pass: 0, fail: 0, flag: 0, pct: 0, progressText: 'Loading…', size: 0 };
+    const slash = entry.path.lastIndexOf('/');
+    const dirPart = slash >= 0 ? entry.path.slice(0, slash + 1) : '';
+    const basePart = slash >= 0 ? entry.path.slice(slash + 1) : entry.path;
+    const ico = st.status === 'completed' ? checkSvg : st.status === 'error' ? errSvg : fileSvg;
+    const metaParts = [esc(st.progressText)];
+    if (st.mode === 'review' && st.done > 0) {
+      metaParts.push(`<span class="b-pass">${st.pass} Pass</span> · <span class="b-fail">${st.fail} Fail</span> · <span class="b-flag">${st.flag} Flag</span>`);
+    }
+    if (st.starred > 0) metaParts.push(`${st.starred} starred`);
+    if (st.size) metaParts.push(formatBytes(st.size));
+
+    let barHtml = '';
+    if (st.total > 0) {
+      if (st.mode === 'review') {
+        barHtml = `<div class="folder-mini-track" aria-hidden="true">
+          <span class="fm-ok" style="width:${st.pass / st.total * 100}%"></span>
+          <span class="fm-err" style="width:${st.fail / st.total * 100}%"></span>
+          <span class="fm-warn" style="width:${st.flag / st.total * 100}%"></span>
+        </div>`;
+      } else {
+        barHtml = `<div class="folder-mini-track" aria-hidden="true">
+          <span class="${st.status === 'completed' ? 'fm-ok' : 'fm-main'}" style="width:${st.pct}%"></span>
+        </div>`;
+      }
+    }
+
+    return `<li>
+      <button type="button" class="folder-row" data-f-open="${idx}">
+        <span class="folder-row-ico ${st.status}">${ico}</span>
+        <span class="folder-row-body">
+          <span class="folder-row-title">${dirPart ? `<span class="folder-row-dir">${esc(dirPart)}</span>` : ''}<span>${esc(basePart)}</span></span>
+          <span class="folder-row-sub">${metaParts.join(' · ')}</span>
+          ${barHtml}
+        </span>
+        <span class="folder-row-right">
+          <span class="folder-status ${st.status}">${statusLabels[st.status] || 'Not started'}</span>
+          <span class="folder-chev" aria-hidden="true">&rsaquo;</span>
+        </span>
+      </button>
+    </li>`;
+  }).join('');
+}
+
+async function openFolderFile(entry) {
+  if (!entry || !confirmLeaveCloud()) return;
+  try {
+    let text = '';
+    if (entry.text !== null && (folderCtx.readOnly || !entry.handle)) {
+      text = entry.text;
+    } else if (entry.handle) {
+      const f = await entry.handle.getFile();
+      entry.size = f.size;
+      text = await f.text();
+    } else if (entry.file) {
+      entry.size = entry.file.size;
+      text = await entry.file.text();
+      entry.text = text;
+    }
+    cloudRef = null;
+    handle = (!folderCtx.readOnly && entry.handle) ? entry.handle : null;
+    activeFolderEntry = entry;
+    pendingSampleMeta = null;
+    load(text, entry.name, 'local');
+  } catch (err) {
+    toast(err.name === 'NotFoundError' ? 'That file was moved or deleted. Try Refresh.' : err.message, true);
+  }
+}
+
+async function readDroppedDirectoryEntry(dirEntry, prefix = '', depth = 0, out = [], state = { truncated: false }) {
+  if (depth > FOLDER_MAX_DEPTH || out.length >= FOLDER_MAX_FILES) {
+    state.truncated = true;
+    return out;
+  }
+  const reader = dirEntry.createReader();
+  const readBatch = () => new Promise((res, rej) => reader.readEntries(res, rej));
+  let batch;
+  while ((batch = await readBatch()).length) {
+    for (const child of batch) {
+      if (child.name.startsWith('.') || child.name === 'node_modules') continue;
+      const relPath = prefix ? `${prefix}/${child.name}` : child.name;
+      if (child.isFile && /\.csv$/i.test(child.name)) {
+        const file = await new Promise((res, rej) => child.file(res, rej));
+        out.push({ name: child.name, path: relPath, handle: null, file, text: null, size: file.size, stats: null });
+      } else if (child.isDirectory) {
+        await readDroppedDirectoryEntry(child, relPath, depth + 1, out, state);
+      }
+      if (out.length >= FOLDER_MAX_FILES) { state.truncated = true; return out; }
+    }
+  }
+  return out;
+}
+
 let recentQueue = Promise.resolve();
 const cloudKeyOf = m => !m ? '' : m.type === 'github' ? `gh:${m.owner}/${m.repo}@${m.branch}:${m.path}` : m.type === 'drive' ? `gd:${m.fileId}` : '';
-const isSameRecent = async (e, h, name, src, cm) => {
+const isSameRecent = async (e, h, name, src, cm, isFolder = false) => {
   if (cm) return cloudKeyOf(e.cloudMeta) === cloudKeyOf(cm);
-  if (h) return !!e.handle && await h.isSameEntry(e.handle);
-  return !e.handle && !e.cloudMeta && e.name === name && (e.source || 'local') === src;
+  if (h) {
+    if (!e.handle || Boolean(e.isFolder) !== Boolean(isFolder)) return false;
+    try { return await h.isSameEntry(e.handle); } catch { return false; }
+  }
+  return !e.handle && !e.cloudMeta && Boolean(e.isFolder) === Boolean(isFolder) && e.name === name && (e.source || 'local') === src;
 };
+
+function rememberFolder() {
+  if (!folderCtx?.dirHandle) return;
+  const h = folderCtx.dirHandle;
+  const name = folderCtx.name;
+  const total = folderCtx.entries.length;
+  const done = folderCtx.entries.filter(e => e.stats?.status === 'completed').length;
+  const entry = { name, source: 'folder', isFolder: true, handle: h, cloudMeta: null, text: null, total, done };
+  recentQueue = recentQueue.then(async () => {
+    const list = await idbGet('recent') || [];
+    const others = [];
+    for (const e of list) if (!await isSameRecent(e, h, name, 'folder', null, true)) others.push(e);
+    await idbSet('recent', [entry, ...others].slice(0, 5));
+  }).catch(() => {});
+}
 
 function remember(text) {
   const h = handle, name = fileName, src = fileSource;
@@ -2058,11 +2753,11 @@ function remember(text) {
       : null;
   const counted = rows.filter(r => r[hideIdx] !== '1');
   const done = counted.filter(r => isRowDone(r)).length;
-  const entry = { name, source: src, handle: h, cloudMeta: cm, text: (h || cm) ? null : text, total: counted.length, done };
+  const entry = { name, source: src, isFolder: false, handle: h, cloudMeta: cm, text: (h || cm) ? null : text, total: counted.length, done };
   recentQueue = recentQueue.then(async () => {
     const list = await idbGet('recent') || [];
     const others = [];
-    for (const e of list) if (!await isSameRecent(e, h, name, src, cm)) others.push(e);
+    for (const e of list) if (!await isSameRecent(e, h, name, src, cm, false)) others.push(e);
     await idbSet('recent', [entry, ...others].slice(0, 5));
   }).catch(() => {});
 }
@@ -2070,18 +2765,20 @@ function remember(text) {
 async function openRecent(e) {
   try {
     pendingSampleMeta = null;
-    if (e.cloudMeta?.type === 'github') {
+    if (e.isFolder || e.handle?.kind === 'directory') {
+      await useFolderHandle(e.handle);
+    } else if (e.cloudMeta?.type === 'github') {
       await openGitHubFile(e.cloudMeta.owner, e.cloudMeta.repo, e.cloudMeta.branch, e.cloudMeta.path);
     } else if (e.cloudMeta?.type === 'drive') {
       await openDriveFileById(e.cloudMeta.fileId, e.name);
     } else if (e.handle) {
       await useHandle(e.handle);
     } else {
-      cloudRef = null; handle = null;
+      folderCtx = null; activeFolderEntry = null; cloudRef = null; handle = null;
       load(e.text, e.name, e.source || 'local');
     }
   } catch (err) {
-    toast(err.name === 'NotFoundError' ? 'That file has moved or been deleted.' : err.message, true);
+    toast(err.name === 'NotFoundError' ? 'That file or folder has moved or been deleted.' : err.message, true);
   }
 }
 
@@ -2095,10 +2792,16 @@ async function paintRecent() {
   $('recentList').replaceChildren(...list.map((e, i) => {
     const row = document.createElement('div');
     row.className = 'recent-row';
-    const srcLabel = { sample: 'Sample', github: 'GitHub', drive: 'Drive', local: 'Local' }[e.source || 'local'] || 'Local';
+    const isFolder = Boolean(e.isFolder || e.handle?.kind === 'directory');
+    const srcLabel = isFolder ? 'Folder' : ({ sample: 'Sample', github: 'GitHub', drive: 'Drive', local: 'Local' }[e.source || 'local'] || 'Local');
+    const metaText = e.total === undefined
+      ? ''
+      : isFolder
+        ? `${e.done} of ${e.total} ${e.total === 1 ? 'file' : 'files'} done`
+        : `${e.done} of ${e.total} done`;
     row.innerHTML = `<button type="button" class="recent-open">
       <span class="recent-name"><span>${esc(e.name)}</span><span class="src-pill">${srcLabel}</span></span>
-      <span class="recent-meta">${e.total === undefined ? '' : `${e.done} of ${e.total} done`} &rsaquo;</span>
+      <span class="recent-meta">${metaText} &rsaquo;</span>
     </button>
     <button type="button" class="recent-remove" aria-label="Remove ${esc(e.name)} from recent" title="Remove from recent">&times;</button>`;
     row.querySelector('.recent-open').onclick = () => openRecent(e);
@@ -3058,6 +3761,8 @@ async function openGitHubFile(owner, repo, branch, path) {
     text = b64DecodeUtf8(blob.content || '');
   }
   handle = null;
+  folderCtx = null;
+  activeFolderEntry = null;
   pendingSampleMeta = null;
   cloudRef = {
     type: 'github', owner, repo, branch, path, sha: data.sha,
@@ -3423,6 +4128,8 @@ async function openDriveFileById(fileId, fallbackName = 'file.csv') {
   const text = await bodyRes.text();
   clearTimeout(driveSaveTimer); driveSaveTimer = null;
   handle = null;
+  folderCtx = null;
+  activeFolderEntry = null;
   pendingSampleMeta = null;
   cloudRef = {
     type: 'drive',
@@ -3557,6 +4264,8 @@ document.querySelectorAll('[data-sample]').forEach(btn => {
   btn.onclick = () => {
     const s = SAMPLES[btn.dataset.sample];
     if (!s) return;
+    folderCtx = null;
+    activeFolderEntry = null;
     handle = null;
     pendingSampleMeta = s;
     load(s.text, s.name, 'sample', true);
@@ -3568,11 +4277,16 @@ $('keysBtn').onclick = () => $('keysDlg').showModal();
 $('keysClose').onclick = () => $('keysDlg').close();
 
 document.addEventListener('keydown', e => {
-  if ($('app').hidden) return;
   const tag = document.activeElement?.tagName;
   const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
   const modalOpen = addDlg.open || $('inspectDlg').open || $('ghDlg').open || $('commitDlg').open || $('driveDlg').open || $('driveSetupDlg').open || $('driveStatusDlg').open || $('keysDlg').open || $('noteModal').open;
   if (modalOpen) return;
+
+  if (!$('folderView').hidden) {
+    if (!inField && e.key === '/') { e.preventDefault(); $('folderSearch').focus(); }
+    return;
+  }
+  if ($('app').hidden) return;
 
   if (e.key === 'Escape') {
     if ($('sheet').classList.contains('open')) { e.preventDefault(); closeSheet(false); }
@@ -3745,6 +4459,34 @@ $('show').addEventListener('click', e => {
 });
 $('openBtn').onclick = openPicker;
 $('browseBtn').onclick = openPicker;
+$('folderBtn').onclick = openFolderPicker;
+$('folderOpenCsvBtn').onclick = openPicker;
+$('folderSwitchBtn').onclick = openFolderPicker;
+$('folderRefreshBtn').onclick = refreshFolderView;
+$('folderBackBtn').onclick = () => {
+  if (folderCtx) showFolderView(false);
+  else goHome();
+};
+$('menuFolderBtn').onclick = () => { openDownload(false); openFolderPicker(); };
+$('folderSearch').addEventListener('input', renderFolderView);
+$('folderSort').addEventListener('input', renderFolderView);
+$('folderTabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-fv]');
+  if (!b) return;
+  folderShowMode = b.dataset.fv;
+  renderFolderView();
+});
+$('folderList').addEventListener('click', e => {
+  if (e.target.closest('[data-f-pick]')) return openFolderPicker();
+  if (e.target.closest('[data-f-csv]')) return openPicker();
+  if (e.target.closest('[data-f-clear]')) {
+    $('folderSearch').value = '';
+    folderShowMode = 'all';
+    return renderFolderView();
+  }
+  const btn = e.target.closest('[data-f-open]');
+  if (btn && folderCtx) openFolderFile(folderCtx.entries[+btn.dataset.fOpen]);
+});
 
 function openDownload(open) {
   const menu = $('downloadMenu');
@@ -3766,24 +4508,48 @@ $('applyBtn').onclick = applyFromSetup;
 
 // ---------- drag & drop ----------
 const drop = $('drop');
-addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
-addEventListener('dragleave', e => { if (!e.relatedTarget) drop.classList.remove('over'); });
+const folderViewEl = $('folderView');
+addEventListener('dragover', e => {
+  e.preventDefault();
+  drop.classList.add('over');
+  folderViewEl.classList.add('over');
+});
+addEventListener('dragleave', e => {
+  if (!e.relatedTarget) {
+    drop.classList.remove('over');
+    folderViewEl.classList.remove('over');
+  }
+});
 addEventListener('drop', async e => {
-  e.preventDefault(); drop.classList.remove('over');
-  if (addDlg.open || $('inspectDlg').open || $('noteModal').open || $('ghDlg').open || $('commitDlg').open) return;
+  e.preventDefault();
+  drop.classList.remove('over');
+  folderViewEl.classList.remove('over');
+  if (addDlg.open || $('inspectDlg').open || $('noteModal').open || $('ghDlg').open || $('commitDlg').open || $('driveDlg').open || $('driveSetupDlg').open || $('driveStatusDlg').open) return;
   const item = e.dataTransfer.items && e.dataTransfer.items[0];
   try {
     if (item && item.getAsFileSystemHandle) {
       const h = await item.getAsFileSystemHandle();
+      if (h && h.kind === 'directory') return await useFolderHandle(h);
       if (h && h.kind === 'file') return await useHandle(h);
     }
+    const entry = item && item.webkitGetAsEntry && item.webkitGetAsEntry();
+    if (entry && entry.isDirectory) {
+      const state = { truncated: false };
+      const entries = await readDroppedDirectoryEntry(entry, '', 0, [], state);
+      if (!entries.length) return toast('No .csv files found in that folder.', true);
+      return await openReadOnlyFolder(entry.name, entries, state.truncated);
+    }
     const f = e.dataTransfer.files[0];
-    if (f && isCsv(f.name) && confirmLeaveCloud()) { cloudRef = null; handle = null; pendingSampleMeta = null; load(await f.text(), f.name, 'local'); }
+    if (f && isCsv(f.name) && confirmLeaveCloud()) {
+      folderCtx = null; activeFolderEntry = null; cloudRef = null;
+      handle = null; pendingSampleMeta = null;
+      load(await f.text(), f.name, 'local');
+    }
   } catch (err) { toast(err.message, true); }
 });
 
 // ---------- styled filter & sort dropdowns ----------
-for (const id of ['filterCol', 'filterVal', 'sort', 'pageSize']) {
+for (const id of ['filterCol', 'filterVal', 'sort', 'pageSize', 'folderSort']) {
   const sel = $(id), wrap = document.createElement('div'), btn = document.createElement('button'), menu = document.createElement('div');
   wrap.className = 'dd';
   btn.type = 'button'; btn.className = 'dd-btn'; btn.innerHTML = '<span></span>';
